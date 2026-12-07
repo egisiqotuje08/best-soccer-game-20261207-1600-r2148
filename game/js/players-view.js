@@ -115,10 +115,10 @@ export function drawSwitchLane(ctx, state) {
   ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = "rgba(13,21,38,0.9)";
-  ctx.fillRect(from.x - 30, from.y + 26, 340, 36);
+  ctx.fillRect(945, 528, 330, 36);
   ctx.fillStyle = "#40e0d0";
   ctx.font = "800 20px " + FONT; ctx.textAlign = "left";
-  ctx.fillText(label, from.x - 18, from.y + 51);
+  ctx.fillText(label, 957, 553);
 }
 
 export function drawBall(ctx, state) {

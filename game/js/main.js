@@ -128,7 +128,7 @@ export function setupGoalScene() {
   state.ball.owner = null; state.ball.momentumShot = true;
   state.ball.x = 1198; state.ball.y = 408; state.ball.z = 8; state.ball.vx = 40; state.ball.vy = 0;
   state.ball.trail = [{ x: 1110, y: 420, z: 16 }, { x: 1150, y: 412, z: 12 }, { x: 1180, y: 409, z: 9 }];
-  state.commentary = "Rian again — his second tonight, and the momentum told!";
+  state.commentary = "The 62' switch pays off — Fajar wide, Rian finishes his second!";
 }
 
 export function setupFullTimeScene() {
