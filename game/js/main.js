@@ -116,7 +116,7 @@ export function setupGoalScene() {
   state.formationHistory = "2-3-1 → 2-2-2 (62')";
   state.commentary = "The 62' switch pays off — Fajar wide, Rian finishes his second!";
   place("ember-6", 1088, 452, 62); place("ember-4", 1005, 600, 70);
-  state.switchLane = { from: { x: 1005, y: 600 }, to: { x: 1088, y: 452 }, label: "2-2-2 SWITCH: FAJAR WIDE → RIAN" };
+  state.switchLane = { from: { x: 1005, y: 600 }, to: { x: 1088, y: 452 }, label: "2-2-2: FAJAR WIDE → RIAN" };
   place("ember-5", 1010, 330, 74); place("ember-3", 820, 408, 85);
   place("ember-1", 330, 300, 93); place("ember-2", 340, 520, 91);
   place("ember-0", 116, 408, 100);
