@@ -2,7 +2,7 @@
 // Aurora Derby: momentum is earned by shaping triangles, never by chasing shadows.
 
 import { drawPitchMarkings, drawGoals, drawCrowdStands, drawCrowdFlags } from "./pitch-view.js";
-import { drawPassingLanes, drawPressingZone, drawPlayers, drawBall, drawTrapSplitMoment, drawSwitchLane } from "./players-view.js";
+import { drawPassingLanes, drawPressingZone, drawPlayers, drawBall, drawTrapSplitMoment, drawSwitchLane, drawRunArrow } from "./players-view.js";
 import { drawScoreboardClock, drawCommentaryTicker, drawGoalBanner, drawFullTimePanel, drawMenuTactics } from "./hud-view.js";
 
 const FONT = "'Segoe UI', Arial, sans-serif";
@@ -11,9 +11,10 @@ export function renderFrame(ctx, state) {
   drawPitchMarkings(ctx);
   drawCrowdStands(ctx, state);
   if (state.phase === "goal") drawCrowdFlags(ctx, state);
-  drawGoals(ctx);
+  drawGoals(ctx, state);
   if (state.showDepth || state.phase === "play") drawPassingLanes(ctx, state, !!state.showDepth);
   if (state.showDepth) drawPressingZone(ctx, state);
+  drawRunArrow(ctx, state);
   drawPlayers(ctx, state);
   drawBall(ctx, state);
   drawTrapSplitMoment(ctx, state);

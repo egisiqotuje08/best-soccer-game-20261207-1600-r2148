@@ -62,22 +62,23 @@ export function drawCommentaryTicker(ctx, state) {
   }
 }
 
+// The banner crowns the frame instead of swallowing it: net, ball and crowd stay visible.
 export function drawGoalBanner(ctx, state) {
-  ctx.fillStyle = "rgba(13,21,38,0.72)";
-  ctx.fillRect(240, 250, 800, 170);
+  ctx.fillStyle = "rgba(13,21,38,0.78)";
+  ctx.fillRect(340, 196, 600, 124);
   ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
-  ctx.strokeRect(240, 250, 800, 170);
+  ctx.strokeRect(340, 196, 600, 124);
   ctx.fillStyle = "#ffd23f";
-  ctx.font = "900 84px " + FONT; ctx.textAlign = "center";
-  ctx.fillText("GOAL!", 640, 340);
+  ctx.font = "900 68px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("GOAL!", 640, 262);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 28px " + FONT;
+  ctx.font = "700 26px " + FONT;
   const scorer = state.lastScorer || "Ember";
-  ctx.fillText(scorer + " scores — EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 392);
+  ctx.fillText(scorer + " scores — EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 302);
 }
 
 export function drawFullTimePanel(ctx, state) {
-  ctx.fillStyle = "rgba(13,21,38,0.88)";
+  ctx.fillStyle = "rgba(13,21,38,0.97)";
   ctx.fillRect(250, 150, 780, 430);
   ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
   ctx.strokeRect(250, 150, 780, 430);

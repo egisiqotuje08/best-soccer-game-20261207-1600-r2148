@@ -35,6 +35,7 @@ The game's own source is split into one-job files under `game/js/`:
 - `players-view.js` — kits, ball, passing lanes, pressing zone, stamina bars
 - `hud-view.js` — broadcast scoreboard and clock, momentum meter, banners, panels
 - `render.js` — frame orchestrator drawing the views back to front
+- `match-tests.js` — headless match-flow tests: pass travel, trap-split momentum, stamina, Harbor counterattack, full time
 - `main.js` — game loop, phases, deterministic screenshot scenes
 
 ## Hand-in

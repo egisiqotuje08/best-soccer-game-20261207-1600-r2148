@@ -51,8 +51,9 @@ export function integrateMomentumShotArc(state, dt) {
   if (b.trail.length > 14) b.trail.shift();
 }
 
-export function ballScale(ball) { return 1 + ball.z * 0.006; }
-export function ballShadowOffset(ball) { return ball.z * 0.55; }
+// A rising shot must read at sheet size: bigger scale and a shadow that walks away from the ball.
+export function ballScale(ball) { return 1 + ball.z * 0.009; }
+export function ballShadowOffset(ball) { return ball.z * 0.6; }
 
 export function stepBallPhysics(state, dt, events) {
   const b = state.ball;

@@ -5,7 +5,7 @@ export const VIEW = { width: 1280, height: 720 };
 
 export const PITCH = {
   left: 92, right: 1188, top: 168, bottom: 648,
-  goalHalf: 52, goalDepth: 26,
+  goalHalf: 56, goalDepth: 36,
   boxDepth: 150, boxHalf: 150, smallBoxDepth: 58, smallBoxHalf: 76,
   centerR: 74, spotDist: 104, cornerR: 16,
 };
@@ -34,7 +34,7 @@ export const FORMATIONS = {
 export const MATCH = {
   halfSeconds: 90, fullMinutes: 90,
   goalPause: 2.6, halfPause: 2.2,
-  playerR: 16, ballR: 11,
+  playerR: 18, ballR: 14,
   baseSpeed: 238, sprintBoost: 1.42,
   passSpeed: 460, shotBaseSpeed: 560,
   momentumShotAt: 70,

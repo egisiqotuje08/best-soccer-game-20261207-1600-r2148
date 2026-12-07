@@ -66,11 +66,11 @@ export function setupCoverScene() {
   const gk = place("harbor-0", 1166, 434, 100); gk.dive = 0.5;
   for (const p of state.players) p.hasBall = false;
   state.ball.owner = null; state.ball.shotBy = "ember-6"; state.ball.momentumShot = true;
-  state.ball.x = 1064; state.ball.y = 398; state.ball.z = 40; state.ball.vz = 90;
+  state.ball.x = 1056; state.ball.y = 397; state.ball.z = 58; state.ball.vz = 90;
   state.ball.vx = 620; state.ball.vy = -40;
   state.ball.trail = [
-    { x: 976, y: 424, z: 3 }, { x: 994, y: 417, z: 12 }, { x: 1012, y: 410, z: 21 },
-    { x: 1030, y: 404, z: 29 }, { x: 1048, y: 400, z: 35 },
+    { x: 972, y: 428, z: 6 }, { x: 992, y: 420, z: 18 }, { x: 1012, y: 412, z: 30 },
+    { x: 1030, y: 405, z: 42 }, { x: 1044, y: 400, z: 52 },
   ];
   state.activeId = "ember-6";
   state.commentary = "Rian's third shaped move — the meter is full, and the shot is rising!";
@@ -96,7 +96,8 @@ export function setupDepthScene() {
   state.ball.trail = [
     { x: 656, y: 398, z: 0 }, { x: 672, y: 386, z: 0 }, { x: 688, y: 374, z: 0 }, { x: 700, y: 366, z: 0 },
   ];
-  state.trapSplit = { x: 768, y: 272, until: 999, presserX: 596, presserY: 322 };
+  state.trapSplit = { x: 768, y: 266, until: 999, presserX: 452, presserY: 252 };
+  state.runArrow = { from: { x: 890, y: 430 }, to: { x: 1016, y: 416 } };
   state.activeId = "ember-5";
   state.commentary = "Bima splits the trap — Fajar is free, the meter jumps to 76%, Rian is running!";
 }
@@ -120,14 +121,18 @@ export function setupGoalScene() {
   place("ember-5", 1010, 330, 74); place("ember-3", 820, 408, 85);
   place("ember-1", 330, 300, 93); place("ember-2", 340, 520, 91);
   place("ember-0", 116, 408, 100);
-  place("harbor-0", 1152, 462, 100); place("harbor-2", 1040, 520, 66);
+  const beatenGk = place("harbor-0", 1146, 466, 100); beatenGk.dive = 0.9;
+  place("harbor-2", 1040, 520, 66);
   place("harbor-4", 960, 300, 69); place("harbor-1", 900, 540, 78);
   place("harbor-5", 720, 280, 82); place("harbor-3", 600, 540, 84);
   place("harbor-6", 480, 408, 75);
   for (const p of state.players) p.hasBall = false;
   state.ball.owner = null; state.ball.momentumShot = true;
-  state.ball.x = 1198; state.ball.y = 408; state.ball.z = 8; state.ball.vx = 40; state.ball.vy = 0;
-  state.ball.trail = [{ x: 1110, y: 420, z: 16 }, { x: 1150, y: 412, z: 12 }, { x: 1180, y: 409, z: 9 }];
+  state.ball.x = 1206; state.ball.y = 408; state.ball.z = 14; state.ball.vx = 40; state.ball.vy = 0;
+  state.ball.trail = [
+    { x: 1082, y: 430, z: 22 }, { x: 1122, y: 421, z: 19 },
+    { x: 1162, y: 413, z: 16 }, { x: 1190, y: 409, z: 14 },
+  ];
   state.commentary = "The 62' switch pays off — Fajar wide, Rian finishes his second!";
 }
 

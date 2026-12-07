@@ -42,36 +42,63 @@ export function drawPitchMarkings(ctx) {
   }
 }
 
+// Aurora ribbons drift across the circle in bands — northern lights, never a face.
 export function drawAuroraCenterMotif(ctx, cx, cy) {
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "rgba(64,224,208,0.75)";
-  ctx.beginPath(); ctx.arc(cx, cy, 46, Math.PI * 1.05, Math.PI * 1.85); ctx.stroke();
-  ctx.strokeStyle = "rgba(168,120,255,0.75)";
-  ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI * 0.1, Math.PI * 0.8); ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  for (const [dx, dy] of [[-30, -22], [24, -30], [36, 18], [-38, 14], [6, -44]]) {
-    ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, PITCH.centerR - 4, 0, Math.PI * 2); ctx.clip();
+  const bands = [["rgba(64,224,208,0.5)", -26], ["rgba(168,120,255,0.45)", -6], ["rgba(120,255,190,0.4)", 14]];
+  for (const [color, dy] of bands) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx - 74, cy + dy);
+    for (let x = -74; x <= 74; x += 18) ctx.lineTo(cx + x, cy + dy + Math.sin(x * 0.06 + dy) * 5);
+    ctx.lineTo(cx + 74, cy + dy + 9);
+    ctx.lineTo(cx - 74, cy + dy + 9);
+    ctx.closePath(); ctx.fill();
   }
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  for (const [dx, dy] of [[-40, -38], [30, -44], [48, 30], [-52, 22]]) {
+    ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
-export function drawGoals(ctx) {
+// Goals carry a white-post frame and a meshed net box, so both ends read at a glance.
+export function drawGoals(ctx, state) {
   const cy = pitchCenterY();
   for (const side of [0, 1]) {
     const gx = side === 0 ? PITCH.left : PITCH.right;
     const dir = side === 0 ? -1 : 1;
-    ctx.fillStyle = "rgba(255,255,255,0.22)";
-    ctx.fillRect(side === 0 ? gx - PITCH.goalDepth : gx, cy - PITCH.goalHalf, PITCH.goalDepth, PITCH.goalHalf * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 1.5;
+    const nx = side === 0 ? gx - PITCH.goalDepth : gx;
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(nx, cy - PITCH.goalHalf, PITCH.goalDepth, PITCH.goalHalf * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = 2;
     for (let i = 1; i < 4; i++) {
       const x = gx + dir * (PITCH.goalDepth * i) / 4;
       ctx.beginPath(); ctx.moveTo(x, cy - PITCH.goalHalf); ctx.lineTo(x, cy + PITCH.goalHalf); ctx.stroke();
     }
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(gx, cy - PITCH.goalHalf, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(gx, cy + PITCH.goalHalf, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    for (let j = 1; j < 5; j++) {
+      const y = cy - PITCH.goalHalf + (PITCH.goalHalf * 2 * j) / 5;
+      ctx.beginPath(); ctx.moveTo(nx, y); ctx.lineTo(nx + PITCH.goalDepth, y); ctx.stroke();
+    }
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+    ctx.strokeRect(nx, cy - PITCH.goalHalf, PITCH.goalDepth, PITCH.goalHalf * 2);
     ctx.beginPath(); ctx.moveTo(gx, cy - PITCH.goalHalf); ctx.lineTo(gx, cy + PITCH.goalHalf); ctx.stroke();
+    for (const py of [cy - PITCH.goalHalf, cy + PITCH.goalHalf]) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(gx, py, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#111827"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(gx, py, 7, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (state && state.phase === "goal") {
+      const inThisNet = side === 0 ? state.ball.x < gx : state.ball.x > gx;
+      if (inThisNet) {
+        ctx.strokeStyle = "rgba(255,210,63,0.95)"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(state.ball.x, state.ball.y, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(state.ball.x, state.ball.y, 36, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
   }
 }
 
@@ -104,15 +131,15 @@ export function drawCrowdStands(ctx, state) {
   ctx.fillRect(0, 84, VIEW.width, 4);
   const rng = makeRng(7);
   const excited = state.phase === "goal" || state.crowdExcited;
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 620; i++) {
     const x = rng() * VIEW.width;
-    const row = Math.floor(rng() * 4);
-    const wave = excited ? Math.sin(state.time * 4 + x * 0.018) * 4 : Math.sin(state.time * 1.2 + x * 0.01) * 1.2;
-    const y = 110 + row * 14 + wave;
-    const colors = ["#f4f4f4", "#ffd23f", "#ff8fa3", "#7cc7ff", "#ffb703", "#e0e7ff"];
+    const row = Math.floor(rng() * 3);
+    const wave = excited ? Math.sin(state.time * 4 + x * 0.018) * 6 : Math.sin(state.time * 1.2 + x * 0.01) * 1.2;
+    const y = 112 + row * 18 + wave;
+    const colors = ["#f4f4f4", "#ffd23f", "#7cc7ff", "#e0e7ff", "#f4f4f4", "#ffb703"];
     ctx.fillStyle = colors[Math.floor(rng() * colors.length)];
-    ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(x - 3, y + 3, 6, 5);
+    ctx.beginPath(); ctx.arc(x, y, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(x - 4.5, y + 4, 9, 7);
   }
   ctx.fillStyle = "#101c3a";
   ctx.fillRect(430, 88, 420, 34);
@@ -125,26 +152,27 @@ export function drawCrowdStands(ctx, state) {
   if (state.phase === "goal") drawConfetti(ctx, state);
 }
 
+// Goal frames celebrate loudly: confetti you can count and flags you can name.
 function drawConfetti(ctx, state) {
   const rng = makeRng(21);
   const colors = ["#ffd23f", "#d7263d", "#ffffff", "#7cc7ff"];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 170; i++) {
     const x = rng() * VIEW.width;
     const y = 170 + ((rng() * 320 + state.time * 46) % 340);
     ctx.fillStyle = colors[i % colors.length];
     ctx.save(); ctx.translate(x, y); ctx.rotate(rng() * 3);
-    ctx.fillRect(-4, -2, 8, 4); ctx.restore();
+    ctx.fillRect(-5.5, -3, 11, 6); ctx.restore();
   }
 }
 
 export function drawCrowdFlags(ctx, state) {
-  for (let i = 0; i < 3; i++) {
-    const x = 300 + i * 340;
-    const wave = Math.sin(state.time * 5 + i * 1.7) * 6;
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x, 168); ctx.lineTo(x, 128); ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    const x = 190 + i * 225;
+    const wave = Math.sin(state.time * 5 + i * 1.7) * 7;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, 168); ctx.lineTo(x, 118); ctx.stroke();
     ctx.fillStyle = i % 2 ? "#2456c8" : "#d7263d";
     ctx.beginPath();
-    ctx.moveTo(x, 128); ctx.lineTo(x + 44, 136 + wave); ctx.lineTo(x, 148); ctx.closePath(); ctx.fill();
+    ctx.moveTo(x, 118); ctx.lineTo(x + 58, 128 + wave); ctx.lineTo(x, 144); ctx.closePath(); ctx.fill();
   }
 }
