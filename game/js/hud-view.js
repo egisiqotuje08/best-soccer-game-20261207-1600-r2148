@@ -93,15 +93,35 @@ export function drawFullTimePanel(ctx, state) {
   const lines = [
     "Possession: Ember " + poss + "% — Harbor " + (100 - poss) + "%",
     "Shaped passes: " + state.passes + "   Momentum shots: " + state.momentumShots,
-    "Formation: " + state.formation + "   Pressing: " + PRESSING_LEVELS[state.pressing],
+    "Formation: " + (state.formationHistory || state.formation) + "   Pressing: " + PRESSING_LEVELS[state.pressing],
     "Scorers: " + (state.goals.map((g) => g.scorer + " " + g.minute + "'").join(", ") || "none"),
   ];
-  lines.forEach((line, i) => ctx.fillText(line, 330, 356 + i * 44));
+  lines.forEach((line, i) => ctx.fillText(line, 330, 348 + i * 36));
+  drawFormationDiagram(ctx, state);
   ctx.fillStyle = "#d7263d";
   ctx.fillRect(480, 500, 320, 56);
   ctx.fillStyle = "#ffffff";
   ctx.font = "800 30px " + FONT; ctx.textAlign = "center";
   ctx.fillText("REMATCH  (R)", 640, 538);
+}
+
+export function drawFormationDiagram(ctx, state) {
+  const shapes = { "2-3-1": [[0, 1], [1, 0.4], [1, 1.6], [2, 0.2], [2, 1], [2, 1.8], [3, 1]],
+    "2-2-2": [[0, 1], [1, 0.4], [1, 1.6], [2, 0.6], [2, 1.4], [3, 0.5], [3, 1.5]],
+    "3-2-1": [[0, 1], [1, 0.2], [1, 1], [1, 1.8], [2, 0.6], [2, 1.4], [3, 1]] };
+  const dots = shapes[state.formation] || shapes["2-3-1"];
+  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 2;
+  ctx.strokeRect(330, 466, 140, 58);
+  ctx.beginPath(); ctx.moveTo(400, 466); ctx.lineTo(400, 524); ctx.stroke();
+  for (const [gx, gy] of dots) {
+    ctx.fillStyle = "#d7263d";
+    ctx.beginPath(); ctx.arc(340 + gx * 36, 476 + gy * 15, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#40e0d0"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(340 + gx * 36, 476 + gy * 15, 5, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px " + FONT; ctx.textAlign = "center";
+  ctx.fillText(state.formation, 400, 520);
 }
 
 export function drawMenuTactics(ctx, state) {

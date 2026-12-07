@@ -1,7 +1,7 @@
 // Aurora Derby entry point: game loop, phases, deterministic screenshot scenes.
 
 import { VIEW, PITCH, MATCH, pitchCenterY } from "./config.js";
-import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner } from "./state.js";
+import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, switchFormation } from "./state.js";
 import { updateTeammateShape, dribbleBallWithCarrier } from "./players.js";
 import { stepBallPhysics, giveBall } from "./ball.js";
 import { updateStaminaAndPressZones, harborAttackDecision } from "./ai.js";
@@ -132,7 +132,8 @@ export function setupFullTimeScene() {
   state.score = { ember: 3, harbor: 1 }; setClock(2, 90, 0);
   state.possessionTicks = { ember: 620, harbor: 380 };
   state.passes = 47; state.momentumShots = 4;
-  state.formation = "2-3-1"; state.pressing = 2;
+  state.formation = "2-2-2"; state.pressing = 2;
+  state.formationHistory = "2-3-1 → 2-2-2 (62')";
   state.goals = [
     { team: "ember", scorer: "Rian", minute: 34 },
     { team: "ember", scorer: "Bima", minute: 57 },
@@ -152,6 +153,7 @@ else if (shot === "fulltime") setupFullTimeScene();
 function startMatch() {
   state.score = { ember: 0, harbor: 0 };
   state.goals = []; state.clockSec = 0; state.half = 1;
+  state.formationHistory = null;
   state.momentum = 0; state.momentumShots = 0; state.passes = 0;
   state.possessionTicks = { ember: 0, harbor: 0 };
   for (const p of state.players) p.stamina = 100;
@@ -198,6 +200,13 @@ function frame(now) {
       if (consumePress(input, "p")) state.pressing = (state.pressing + 1) % 3;
       if (consumePress(input, "enter") || consumePress(input, "mouse")) startMatch();
     } else if (state.phase === "play") {
+      if (consumePress(input, "f")) {
+        const order = ["2-3-1", "3-2-1", "2-2-2"];
+        const next = order[(order.indexOf(state.formation) + 1) % order.length];
+        switchFormation(state, next);
+        state.commentary = "Ember switch to " + next + " — the shape changes, the lanes reopen!";
+      }
+      if (consumePress(input, "p")) state.pressing = (state.pressing + 1) % 3;
       updateActivePlayer(state, input, dt, events);
       updateTeammateShape(state, dt);
       const tackle = updateStaminaAndPressZones(state, dt);

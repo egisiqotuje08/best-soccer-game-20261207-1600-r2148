@@ -76,11 +76,12 @@ export function drawGoals(ctx) {
 }
 
 export function drawAuroraRibbons(ctx, state) {
+  const boost = state.phase === "goal" ? 1.6 : 1;
   for (let band = 0; band < 3; band++) {
     const grad = ctx.createLinearGradient(0, 84, VIEW.width, 84);
     grad.addColorStop(0, "rgba(64,224,208,0.0)");
-    grad.addColorStop(0.35, band === 1 ? "rgba(168,120,255,0.55)" : "rgba(64,224,208,0.55)");
-    grad.addColorStop(0.7, "rgba(120,255,190,0.4)");
+    grad.addColorStop(0.35, band === 1 ? "rgba(168,120,255," + 0.55 * boost + ")" : "rgba(64,224,208," + 0.55 * boost + ")");
+    grad.addColorStop(0.7, "rgba(120,255,190," + 0.4 * boost + ")");
     grad.addColorStop(1, "rgba(64,224,208,0.0)");
     ctx.fillStyle = grad;
     ctx.beginPath();

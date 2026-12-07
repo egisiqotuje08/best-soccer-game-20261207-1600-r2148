@@ -80,10 +80,14 @@ function drawPlayer(ctx, state, p) {
   ctx.strokeStyle = kit.shirtDark; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR, 0, Math.PI * 2); ctx.stroke();
   if (p.team === "ember") {
-    ctx.strokeStyle = kit.trim; ctx.lineWidth = 5;
+    const sash = ctx.createLinearGradient(p.x - 12, p.y + 9, p.x + 12, p.y - 9);
+    sash.addColorStop(0, "#40e0d0"); sash.addColorStop(0.55, "#ffffff"); sash.addColorStop(1, "#a878ff");
+    ctx.strokeStyle = sash; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(p.x - 12, p.y + 9); ctx.lineTo(p.x + 12, p.y - 9); ctx.stroke();
   } else {
-    ctx.fillStyle = kit.trim;
+    const band = ctx.createLinearGradient(p.x - 14, p.y, p.x + 14, p.y);
+    band.addColorStop(0, "#40e0d0"); band.addColorStop(0.5, "#ffd23f"); band.addColorStop(1, "#a878ff");
+    ctx.fillStyle = band;
     ctx.fillRect(p.x - 14, p.y - 3, 28, 7);
   }
   ctx.fillStyle = kit.skin[p.index % kit.skin.length];
@@ -106,7 +110,7 @@ export function drawBall(ctx, state) {
   const b = state.ball;
   for (let i = 0; i < b.trail.length; i++) {
     const t = b.trail[i];
-    ctx.fillStyle = b.momentumShot ? "rgba(255,210,63,0.65)" : "rgba(255,255,255,0.4)";
+    ctx.fillStyle = b.momentumShot ? (i % 2 ? "rgba(168,120,255,0.65)" : "rgba(64,224,208,0.65)") : "rgba(255,255,255,0.4)";
     ctx.beginPath(); ctx.arc(t.x, t.y - t.z * 0.5, 4 + i * 0.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.fillStyle = "rgba(0,0,0,0.35)";

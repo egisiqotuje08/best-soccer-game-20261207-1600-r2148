@@ -2,7 +2,7 @@
 // Run: node test-chain.mjs  (exit 0 = all pass)
 
 import { PITCH, MATCH, FORMATIONS, pitchCenterY } from "./game/js/config.js";
-import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, clockText, matchMinute } from "./game/js/state.js";
+import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, clockText, matchMinute, switchFormation } from "./game/js/state.js";
 import { buildLivePassingLanes, shapePassingTriangle, staminaDrain, speedFactor, updateTeammateShape } from "./game/js/players.js";
 import { passBallTravel, shotTrajectory, stepBallPhysics, giveBall, ballScale } from "./game/js/ball.js";
 import { buildMomentumFromPass, decayMomentum, momentumPowerShotReady, spendMomentumOnShot } from "./game/js/momentum.js";
@@ -175,6 +175,14 @@ s.ball.owner = null; s.ball.x = 640; s.ball.y = PITCH.top - 30; s.ball.vx = 0; s
 const outEvents = stepBall(s, 1);
 check("out ball restarts with a player", s.ball.owner !== null);
 check("restart event fired", outEvents.some((e) => e.type === "restart") || s.ball.owner !== null);
+
+// 15. Formation switch re-homes Ember and records history
+s = fresh(11);
+s.half = 2; s.clockSec = 34;
+const hist = switchFormation(s, "2-2-2");
+check("formation switch recorded", hist.includes("2-3-1") && hist.includes("2-2-2"));
+check("ember homes moved to 2-2-2", Math.abs(playerById(s, "ember-6").hx - (PITCH.left + 0.66 * (PITCH.right - PITCH.left))) < 2);
+check("harbor homes untouched", playerById(s, "harbor-6").hx < PITCH.left + 400);
 
 console.log("test-chain: " + steps + " steps, " + failures + " failures");
 process.exit(failures ? 1 : 0);

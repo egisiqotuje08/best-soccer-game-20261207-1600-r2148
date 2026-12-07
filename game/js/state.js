@@ -124,6 +124,18 @@ export function fullTimeLine(state) {
   return "Full time: honours even " + e + "–" + h + " in the Aurora Derby.";
 }
 
+export function switchFormation(state, formation) {
+  const from = state.formation;
+  state.formation = formation;
+  for (const p of state.players) {
+    if (p.team !== "ember") continue;
+    const home = homePosition(p.team, p.index, formation);
+    p.hx = home.x; p.hy = home.y;
+  }
+  state.formationHistory = from + " → " + formation + " (" + matchMinute(state) + "')";
+  return state.formationHistory;
+}
+
 export function registerGoal(state, teamKey, scorer) {
   state.score[teamKey] += 1;
   const minute = matchMinute(state);
