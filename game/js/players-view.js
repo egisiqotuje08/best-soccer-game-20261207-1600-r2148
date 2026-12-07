@@ -106,6 +106,21 @@ function drawStaminaBar(ctx, p) {
   ctx.fillRect(x, y, (w * p.stamina) / 100, 6);
 }
 
+export function drawSwitchLane(ctx, state) {
+  if (!state.switchLane) return;
+  const { from, to, label } = state.switchLane;
+  ctx.strokeStyle = "rgba(64,224,208,0.9)";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([10, 7]);
+  ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(13,21,38,0.9)";
+  ctx.fillRect(from.x - 30, from.y + 26, 340, 36);
+  ctx.fillStyle = "#40e0d0";
+  ctx.font = "800 20px " + FONT; ctx.textAlign = "left";
+  ctx.fillText(label, from.x - 18, from.y + 51);
+}
+
 export function drawBall(ctx, state) {
   const b = state.ball;
   for (let i = 0; i < b.trail.length; i++) {
