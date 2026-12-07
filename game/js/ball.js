@@ -97,6 +97,7 @@ function collectLooseBall(state, events) {
     if (Math.hypot(p.x - b.x, p.y - b.y) < reach) {
       if (p.role === "GK" && speed > 380) {
         p.dive = 0.5;
+        if (p.team === "ember") state.countersStopped = (state.countersStopped || 0) + 1;
         b.vx = -b.vx * 0.4 + (p.team === "ember" ? 130 : -130);
         b.vy = (b.y - p.y) * 4;
         b.shotBy = null;

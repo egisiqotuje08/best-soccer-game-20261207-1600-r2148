@@ -1,7 +1,7 @@
 // Keyboard and mouse control for the active Ember player.
 
 import { MATCH } from "./config.js";
-import { playerById, nearestEmberToBall } from "./state.js";
+import { playerById, switchDefender } from "./state.js";
 import { movePlayerToward, buildLivePassingLanes } from "./players.js";
 import { passBallTravel, shotTrajectory } from "./ball.js";
 import { spendMomentumOnShot } from "./momentum.js";
@@ -43,7 +43,7 @@ export function updateActivePlayer(state, input, dt, events) {
     movePlayerToward(active, active.x + (dx / len) * 60, active.y + (dy / len) * 60, dt, sprint ? MATCH.sprintBoost : 1, sprint ? "sprint" : "run");
   }
   if (consumePress(input, "q") || consumePress(input, "tab")) {
-    state.activeId = nearestEmberToBall(state).id;
+    switchDefender(state);
     return;
   }
   if (active.hasBall) {

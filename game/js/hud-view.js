@@ -90,14 +90,15 @@ export function drawFullTimePanel(ctx, state) {
   ctx.fillText("EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 296);
   const total = Math.max(1, state.possessionTicks.ember + state.possessionTicks.harbor);
   const poss = Math.round((state.possessionTicks.ember / total) * 100);
-  ctx.font = "600 26px " + FONT; ctx.textAlign = "left";
+  ctx.font = "600 24px " + FONT; ctx.textAlign = "left";
   const lines = [
     "Possession: Ember " + poss + "% — Harbor " + (100 - poss) + "%",
-    "Shaped passes: " + state.passes + "   Momentum shots: " + state.momentumShots,
-    "Formation: " + (state.formationHistory || state.formation) + "   Pressing: " + PRESSING_LEVELS[state.pressing],
+    "Shaped passes: " + state.passes + " · Momentum shots: " + state.momentumShots + " · Turnovers won: " + (state.turnoversWon || 0),
+    "Counters stopped: " + (state.countersStopped || 0) + " · Defensive switches: " + (state.defensiveSwitches || 0),
+    "Formation: " + (state.formationHistory || state.formation) + " · Pressing: " + PRESSING_LEVELS[state.pressing],
     "Scorers: " + (state.goals.map((g) => g.scorer + " " + g.minute + "'").join(", ") || "none"),
   ];
-  lines.forEach((line, i) => ctx.fillText(line, 330, 348 + i * 36));
+  lines.forEach((line, i) => ctx.fillText(line, 330, 342 + i * 32));
   drawFormationDiagram(ctx, state);
   ctx.fillStyle = "#d7263d";
   ctx.fillRect(480, 500, 320, 56);
@@ -112,17 +113,17 @@ export function drawFormationDiagram(ctx, state) {
     "3-2-1": [[0, 1], [1, 0.2], [1, 1], [1, 1.8], [2, 0.6], [2, 1.4], [3, 1]] };
   const dots = shapes[state.formation] || shapes["2-3-1"];
   ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 2;
-  ctx.strokeRect(330, 466, 140, 58);
-  ctx.beginPath(); ctx.moveTo(400, 466); ctx.lineTo(400, 524); ctx.stroke();
+  ctx.strokeRect(330, 488, 140, 58);
+  ctx.beginPath(); ctx.moveTo(400, 488); ctx.lineTo(400, 546); ctx.stroke();
   for (const [gx, gy] of dots) {
     ctx.fillStyle = "#d7263d";
-    ctx.beginPath(); ctx.arc(340 + gx * 36, 476 + gy * 15, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(340 + gx * 36, 498 + gy * 15, 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#40e0d0"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(340 + gx * 36, 476 + gy * 15, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(340 + gx * 36, 498 + gy * 15, 5, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 20px " + FONT; ctx.textAlign = "center";
-  ctx.fillText(state.formation, 400, 520);
+  ctx.fillText(state.formation, 400, 542);
 }
 
 export function drawMenuTactics(ctx, state) {

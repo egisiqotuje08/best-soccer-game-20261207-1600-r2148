@@ -1,8 +1,8 @@
 // Match-flow tests: the whole game loop, exercised headlessly.
 // Run from Node (test-chain.mjs) or the browser console; DOM-free.
 
-import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, registerGoal, switchFormation } from "./state.js";
-import { passBallTravel, stepBallPhysics } from "./ball.js";
+import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, registerGoal, switchFormation, switchDefender } from "./state.js";
+import { passBallTravel, stepBallPhysics, shotTrajectory } from "./ball.js";
 import { buildMomentumFromPass, momentumPowerShotReady } from "./momentum.js";
 import { harborAttackDecision } from "./ai.js";
 import { shapePassingTriangle, staminaDrain } from "./players.js";
@@ -74,12 +74,30 @@ export function testFormationSwitchAndFullTime(results) {
   results.push(["both teams scored in the simulated match", state.score.ember >= 1 && state.score.harbor >= 1]);
 }
 
+// Defending is a decision with a receipt: switch to the nearest man, then the keeper stops the counter.
+export function testDefensiveSwitchStopsCounter(results) {
+  const state = freshMatch(13);
+  const carrier = playerById(state, "harbor-6");
+  carrier.x = 240; carrier.y = 408;
+  state.ball.owner = carrier.id; state.ball.x = carrier.x; state.ball.y = carrier.y;
+  for (const p of state.players) p.hasBall = p.id === carrier.id;
+  const before = state.activeId;
+  switchDefender(state);
+  results.push(["defensive switch counted vs Harbor carrier", state.defensiveSwitches === 1 && state.activeId !== before]);
+  shotTrajectory(state, carrier, 92, 408, 0.9, false);
+  const events = [];
+  let guard = 0;
+  while (state.countersStopped === 0 && state.score.harbor === 0 && guard < 600) { stepBallPhysics(state, 1 / 60, events); guard++; }
+  results.push(["Ember keeper stops the counterattack", state.countersStopped === 1 && events.some((e) => e.type === "save")]);
+}
+
 export function runMatchFlowTests() {
   const results = [];
   testKickoffAndPassTravel(results);
   testTrapSplitBuildsMomentum(results);
   testStaminaPunishesChasing(results);
   testHarborCounterattack(results);
+  testDefensiveSwitchStopsCounter(results);
   testFormationSwitchAndFullTime(results);
   const failed = results.filter(([, ok]) => !ok);
   return { total: results.length, failed: failed.length, results };

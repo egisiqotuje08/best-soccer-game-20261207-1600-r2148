@@ -87,8 +87,8 @@ export function drawPlayers(ctx, state) {
 
 function drawPlayer(ctx, state, p) {
   const kit = TEAMS[p.team];
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 19, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,0.42)";
+  ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 20, 20, 7.5, 0, 0, Math.PI * 2); ctx.fill();
   if (p.id === state.activeId && state.phase === "play") {
     ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(p.x, p.y, 27, 0, Math.PI * 2); ctx.stroke();
@@ -102,10 +102,16 @@ function drawPlayer(ctx, state, p) {
   const diveShift = p.dive > 0 ? (p.y < pitchCenterY() ? -14 : 14) : 0;
   ctx.fillStyle = kit.shorts;
   ctx.fillRect(p.x - 11, p.y + 8, 22, 10);
-  ctx.fillStyle = p.role === "GK" ? kit.gkShirt : kit.shirt;
+  const shirtGrad = ctx.createRadialGradient(p.x - 6, p.y - 8 + diveShift * 0.3, 3, p.x, p.y + diveShift * 0.3, MATCH.playerR + 4);
+  shirtGrad.addColorStop(0, p.role === "GK" ? "#ffc44d" : kit.trim);
+  shirtGrad.addColorStop(0.35, p.role === "GK" ? kit.gkShirt : kit.shirt);
+  shirtGrad.addColorStop(1, kit.shirtDark);
+  ctx.fillStyle = shirtGrad;
   ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = kit.shirtDark; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR - 4, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
   if (p.team === "ember") {
     const sash = ctx.createLinearGradient(p.x - 12, p.y + 9, p.x + 12, p.y - 9);
     sash.addColorStop(0, "#40e0d0"); sash.addColorStop(0.55, "#ffffff"); sash.addColorStop(1, "#a878ff");
@@ -122,7 +128,7 @@ function drawPlayer(ctx, state, p) {
   ctx.fillStyle = "#20242e";
   ctx.fillRect(p.x - 9, p.y + 17, 7, 6);
   ctx.fillRect(p.x + 2, p.y + 17, 7, 6);
-  drawStaminaBar(ctx, p);
+  if (state.showStamina !== false) drawStaminaBar(ctx, p);
 }
 
 function drawStaminaBar(ctx, p) {
@@ -131,6 +137,43 @@ function drawStaminaBar(ctx, p) {
   ctx.fillRect(x - 1.5, y - 1.5, w + 3, 11);
   ctx.fillStyle = p.stamina > 45 ? "#3ddc84" : p.stamina > 22 ? "#ffd23f" : "#ff5964";
   ctx.fillRect(x, y, (w * p.stamina) / 100, 8);
+}
+
+// A sliding tackle leaves streaks on the grass: the last defender spent everything and arrived late.
+export function drawTackleSlide(ctx, state) {
+  const s = state.tackleSlide;
+  if (!s) return;
+  const ang = Math.atan2(s.ty - s.y, s.tx - s.x);
+  ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  for (const off of [-14, 0, 14]) {
+    const px = Math.cos(ang + Math.PI / 2) * off, py = Math.sin(ang + Math.PI / 2) * off;
+    ctx.beginPath();
+    ctx.moveTo(s.x + px - Math.cos(ang) * 46, s.y + py - Math.sin(ang) * 46);
+    ctx.lineTo(s.x + px + Math.cos(ang) * 10, s.y + py + Math.sin(ang) * 10);
+    ctx.stroke();
+  }
+  ctx.lineCap = "butt";
+}
+
+// The cut lane: an Ember midfielder steps into Harbor's counterattack lane and closes it with an X.
+export function drawCutLane(ctx, state) {
+  const c = state.cutLane;
+  if (!c) return;
+  ctx.strokeStyle = "rgba(64,224,208,0.9)"; ctx.lineWidth = 4;
+  ctx.setLineDash([9, 7]);
+  ctx.beginPath(); ctx.moveTo(c.from.x, c.from.y); ctx.lineTo(c.to.x, c.to.y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#ff5964"; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(c.x - 13, c.y - 13); ctx.lineTo(c.x + 13, c.y + 13);
+  ctx.moveTo(c.x + 13, c.y - 13); ctx.lineTo(c.x - 13, c.y + 13);
+  ctx.stroke();
+  ctx.font = "800 24px " + FONT; ctx.textAlign = "center";
+  const w = ctx.measureText("LANE CUT").width + 24;
+  ctx.fillStyle = "rgba(13,21,38,0.85)";
+  ctx.fillRect(c.labelX - w / 2, c.labelY - 26, w, 36);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("LANE CUT", c.labelX, c.labelY);
 }
 
 export function drawSwitchLane(ctx, state) {
@@ -154,12 +197,18 @@ export function drawBall(ctx, state) {
   if (b.trail.length > 1) {
     for (let i = 1; i < b.trail.length; i++) {
       const t0 = b.trail[i - 1], t1 = b.trail[i];
-      ctx.strokeStyle = b.momentumShot ? (i % 2 ? "rgba(255,210,63,0.85)" : "rgba(64,224,208,0.85)") : "rgba(255,255,255,0.55)";
+      ctx.strokeStyle = b.momentumShot ? (i % 2 ? "rgba(255,210,63,0.85)" : "rgba(64,224,208,0.85)") : "rgba(255,240,180,0.8)";
       ctx.lineWidth = 3 + i * 1.6;
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(t0.x, t0.y - t0.z * 0.5); ctx.lineTo(t1.x, t1.y - t1.z * 0.5); ctx.stroke();
     }
     ctx.lineCap = "butt";
+    // Ghost frames along the flight path: a still image that still moves.
+    for (let i = 0; i < b.trail.length; i += 2) {
+      const t = b.trail[i];
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath(); ctx.arc(t.x, t.y - t.z * 0.5, 5 + i * 0.9, 0, Math.PI * 2); ctx.fill();
+    }
   }
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.beginPath(); ctx.ellipse(b.x + ballShadowOffset(b), b.y + 13, 13 + b.z * 0.22, 5 + b.z * 0.06, 0, 0, Math.PI * 2); ctx.fill();
@@ -171,7 +220,11 @@ export function drawBall(ctx, state) {
   }
   ctx.fillStyle = "rgba(255,255,255,0.9)";
   ctx.beginPath(); ctx.arc(b.x, by, r + 4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#ffffff";
+  const ballGrad = ctx.createRadialGradient(b.x - r * 0.35, by - r * 0.4, 2, b.x, by, r + 2);
+  ballGrad.addColorStop(0, "#ffffff");
+  ballGrad.addColorStop(0.7, "#f2f5f9");
+  ballGrad.addColorStop(1, "#c7d2e0");
+  ctx.fillStyle = ballGrad;
   ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#111827"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.stroke();

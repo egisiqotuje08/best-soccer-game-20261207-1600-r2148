@@ -17,6 +17,9 @@ export function createMatchState(seed) {
     momentum: 0,
     momentumShots: 0,
     passes: 0,
+    turnoversWon: 0,
+    countersStopped: 0,
+    defensiveSwitches: 0,
     possessionTicks: { ember: 0, harbor: 0 },
     players: [],
     ball: null,
@@ -74,6 +77,14 @@ export function resetKickoff(state, kickoffTeam) {
   state.ball.vx = 0; state.ball.vy = 0; state.ball.z = 0; state.ball.vz = 0;
   state.ball.owner = taker.id; state.ball.lastTouch = kickoffTeam; state.ball.trail = [];
   state.activeId = kickoffTeam === "ember" ? taker.id : nearestEmberToBall(state).id;
+}
+
+// Switching defenders is a counted decision: every Q-press against a Harbor carrier is logged.
+export function switchDefender(state) {
+  state.activeId = nearestEmberToBall(state).id;
+  const owner = ballOwner(state);
+  if (owner && owner.team === "harbor") state.defensiveSwitches += 1;
+  return state.activeId;
 }
 
 export function playerById(state, id) { return state.players.find((p) => p.id === id) || null; }

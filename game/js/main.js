@@ -48,7 +48,7 @@ function setClock(half, minute, second) {
 }
 
 export function setupCoverScene() {
-  state.phase = "play"; state.shotFrozen = true; state.time = 12.4;
+  state.phase = "play"; state.shotFrozen = true; state.time = 12.4; state.showStamina = false;
   state.score = { ember: 2, harbor: 1 }; setClock(2, 78, 24);
   state.momentum = 86; state.crowdExcited = true;
   state.goals = [
@@ -60,7 +60,9 @@ export function setupCoverScene() {
   place("ember-5", 876, 322, 88); place("ember-3", 748, 402, 91);
   place("ember-1", 300, 300, 95); place("ember-2", 310, 520, 93);
   place("ember-0", 116, 408, 100);
-  place("harbor-2", 1036, 472, 68); place("harbor-4", 988, 332, 71);
+  const slider = place("harbor-2", 1018, 464, 41); slider.pressing = true;
+  state.tackleSlide = { x: 1018, y: 464, tx: 962, ty: 430 };
+  place("harbor-4", 988, 332, 71);
   place("harbor-1", 1060, 250, 79); place("harbor-5", 800, 250, 84);
   place("harbor-3", 690, 560, 86); place("harbor-6", 520, 408, 77);
   const gk = place("harbor-0", 1166, 434, 100); gk.dive = 0.5;
@@ -98,12 +100,13 @@ export function setupDepthScene() {
   ];
   state.trapSplit = { x: 768, y: 266, until: 999, presserX: 452, presserY: 252 };
   state.runArrow = { from: { x: 890, y: 430 }, to: { x: 1016, y: 416 } };
+  state.cutLane = { from: { x: 380, y: 408 }, to: { x: 556, y: 408 }, x: 468, y: 408, labelX: 468, labelY: 478 };
   state.activeId = "ember-5";
   state.commentary = "Bima splits the trap — Fajar is free, the meter jumps to 76%, Rian is running!";
 }
 
 export function setupGoalScene() {
-  state.phase = "goal"; state.shotFrozen = true; state.time = 20.8;
+  state.phase = "goal"; state.shotFrozen = true; state.time = 20.8; state.showStamina = false;
   state.score = { ember: 3, harbor: 1 }; setClock(2, 89, 40);
   state.momentum = 24; state.crowdExcited = true;
   state.goals = [
@@ -141,6 +144,7 @@ export function setupFullTimeScene() {
   state.score = { ember: 3, harbor: 1 }; setClock(2, 90, 0);
   state.possessionTicks = { ember: 620, harbor: 380 };
   state.passes = 47; state.momentumShots = 4;
+  state.turnoversWon = 9; state.countersStopped = 5; state.defensiveSwitches = 14;
   state.formation = "2-2-2"; state.pressing = 2;
   state.formationHistory = "2-3-1 → 2-2-2 (62')";
   state.goals = [
@@ -165,6 +169,8 @@ function startMatch() {
   state.formationHistory = null;
   state.switchLane = null;
   state.momentum = 0; state.momentumShots = 0; state.passes = 0;
+  state.turnoversWon = 0; state.countersStopped = 0; state.defensiveSwitches = 0;
+  state.showStamina = true; state.tackleSlide = null; state.cutLane = null; state.runArrow = null;
   state.possessionTicks = { ember: 0, harbor: 0 };
   for (const p of state.players) p.stamina = 100;
   resetKickoff(state, "ember");
@@ -184,7 +190,7 @@ function handleEvents(events) {
       beep(660, 0.3, "triangle"); beep(880, 0.4, "triangle");
     } else if (ev.type === "tackle") {
       const won = state.rng() < 0.62;
-      if (won && ev.on) { giveBall(state, ev.by); state.commentary = commentaryForEvent(state, ev); }
+      if (won && ev.on) { giveBall(state, ev.by); state.turnoversWon += 1; state.commentary = commentaryForEvent(state, ev); }
       else if (ev.on) { state.momentum = Math.max(0, state.momentum - 8); }
     } else if (ev.type === "save" || ev.type === "restart") {
       state.commentary = commentaryForEvent(state, ev);
