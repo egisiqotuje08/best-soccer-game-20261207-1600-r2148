@@ -72,12 +72,12 @@ export function drawTrapSplitMoment(ctx, state) {
   ctx.fillStyle = "#0d1526"; ctx.textAlign = "center";
   ctx.fillText(label, t.x, t.y + 5);
   if (t.presserX !== undefined) {
-    ctx.font = "800 24px " + FONT;
-    const tw = ctx.measureText("TRAP SPLIT").width + 24;
-    ctx.fillStyle = "rgba(13,21,38,0.85)";
-    ctx.fillRect(t.presserX - tw / 2, t.presserY - 26, tw, 36);
+    ctx.font = "900 30px " + FONT;
+    const tw = ctx.measureText("TRAP SPLIT").width + 28;
+    ctx.fillStyle = "rgba(13,21,38,0.92)";
+    ctx.fillRect(t.presserX - tw / 2, t.presserY - 32, tw, 44);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("TRAP SPLIT", t.presserX, t.presserY);
+    ctx.fillText("TRAP SPLIT", t.presserX, t.presserY + 2);
   }
 }
 
@@ -94,12 +94,12 @@ export function drawCutLane(ctx, state) {
   ctx.moveTo(c.x - 13, c.y - 13); ctx.lineTo(c.x + 13, c.y + 13);
   ctx.moveTo(c.x + 13, c.y - 13); ctx.lineTo(c.x - 13, c.y + 13);
   ctx.stroke();
-  ctx.font = "800 24px " + FONT; ctx.textAlign = "center";
-  const w = ctx.measureText("LANE CUT").width + 24;
-  ctx.fillStyle = "rgba(13,21,38,0.85)";
-  ctx.fillRect(c.labelX - w / 2, c.labelY - 26, w, 36);
+  ctx.font = "900 30px " + FONT; ctx.textAlign = "center";
+  const w = ctx.measureText("LANE CUT").width + 28;
+  ctx.fillStyle = "rgba(13,21,38,0.92)";
+  ctx.fillRect(c.labelX - w / 2, c.labelY - 32, w, 44);
   ctx.fillStyle = "#ffffff";
-  ctx.fillText("LANE CUT", c.labelX, c.labelY);
+  ctx.fillText("LANE CUT", c.labelX, c.labelY + 2);
 }
 
 export function drawSwitchLane(ctx, state) {
@@ -120,14 +120,14 @@ export function drawSwitchLane(ctx, state) {
 // Numbered beats of one sequence: 1 cut the lane, 2 split the trap, 3 counterattack.
 export function drawStepBadges(ctx, state) {
   if (!state.stepBadges) return;
-  ctx.font = "900 22px " + FONT; ctx.textAlign = "center";
+  ctx.font = "900 25px " + FONT; ctx.textAlign = "center";
   for (const b of state.stepBadges) {
     ctx.fillStyle = "#ffd23f";
-    ctx.beginPath(); ctx.arc(b.x, b.y, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x, b.y, 19, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#0d1526"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(b.x, b.y, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x, b.y, 19, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#0d1526";
-    ctx.fillText(String(b.n), b.x, b.y + 8);
+    ctx.fillText(String(b.n), b.x, b.y + 9);
   }
 }
 

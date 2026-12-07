@@ -29,6 +29,13 @@ export function drawAuroraRibbons(ctx, state) {
 export function drawCrowdStands(ctx, state) {
   ctx.fillStyle = "#101c3a";
   ctx.fillRect(0, 84, VIEW.width, 84);
+  // The stadium roof itself is an aurora band: the motif is architecture, not decoration.
+  const roof = ctx.createLinearGradient(0, 84, VIEW.width, 84);
+  roof.addColorStop(0, "#40e0d0"); roof.addColorStop(0.5, "#7be8c3"); roof.addColorStop(1, "#a878ff");
+  ctx.fillStyle = roof;
+  ctx.fillRect(0, 84, VIEW.width, 7);
+  ctx.fillStyle = "rgba(255,210,63,0.9)";
+  ctx.fillRect(0, 91, VIEW.width, 2);
   ctx.fillStyle = "#16244a";
   ctx.fillRect(0, 108, VIEW.width, 16);
   ctx.fillStyle = "#0d1730";

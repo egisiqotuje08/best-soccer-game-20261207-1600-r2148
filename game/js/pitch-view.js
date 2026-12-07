@@ -100,7 +100,9 @@ export function drawGoals(ctx, state) {
       const y = cy - PITCH.goalHalf + (PITCH.goalHalf * 2 * j) / 5;
       ctx.beginPath(); ctx.moveTo(nx, y); ctx.lineTo(nx + PITCH.goalDepth, y); ctx.stroke();
     }
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+    const postGrad = ctx.createLinearGradient(gx, cy - PITCH.goalHalf, gx, cy + PITCH.goalHalf);
+    postGrad.addColorStop(0, "#40e0d0"); postGrad.addColorStop(0.5, "#ffffff"); postGrad.addColorStop(1, "#a878ff");
+    ctx.strokeStyle = postGrad; ctx.lineWidth = 5;
     ctx.strokeRect(nx, cy - PITCH.goalHalf, PITCH.goalDepth, PITCH.goalHalf * 2);
     ctx.beginPath(); ctx.moveTo(gx, cy - PITCH.goalHalf); ctx.lineTo(gx, cy + PITCH.goalHalf); ctx.stroke();
     for (const py of [cy - PITCH.goalHalf, cy + PITCH.goalHalf]) {
