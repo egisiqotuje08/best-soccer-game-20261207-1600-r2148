@@ -1,0 +1,13 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0b3d2e;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game {
+  display: block;
+  margin: 0 auto;
+  background: #0b3d2e;
+}
