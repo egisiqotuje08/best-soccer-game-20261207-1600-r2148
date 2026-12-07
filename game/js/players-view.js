@@ -132,9 +132,11 @@ export function drawBall(ctx, state) {
   ctx.beginPath(); ctx.ellipse(b.x + ballShadowOffset(b), b.y + 11, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
   const r = MATCH.ballR * ballScale(b);
   const by = b.y - b.z * 0.5;
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.beginPath(); ctx.arc(b.x, by, r + 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#20242e"; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#111827"; ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = "#20242e";
   ctx.beginPath(); ctx.arc(b.x, by, r * 0.34, 0, Math.PI * 2); ctx.fill();

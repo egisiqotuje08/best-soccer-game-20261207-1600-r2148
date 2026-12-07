@@ -86,7 +86,7 @@ export function harborAttackDecision(state, dt, events) {
   const distGoal = Math.hypot(carrier.x - goalX, carrier.y - cy);
   const pressured = state.players.some((p) => p.team === "ember" && Math.hypot(p.x - carrier.x, p.y - carrier.y) < 54);
   if (distGoal < 270 && state.aiTimer <= 0) {
-    const aimY = cy + (carrier.y < cy ? 34 : -34);
+    const aimY = cy + (carrier.y < cy ? 40 : -40);
     shotTrajectory(state, carrier, goalX, aimY, 0.72, false);
     events.push({ type: "shot", by: carrier });
     state.aiTimer = 0.8;

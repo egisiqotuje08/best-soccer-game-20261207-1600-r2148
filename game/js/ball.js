@@ -27,7 +27,7 @@ export function shotTrajectory(state, shooter, aimX, aimY, power, momentumBoost)
   const speed = MATCH.shotBaseSpeed * (0.55 + power * 0.75) * (momentumBoost ? 1.32 : 1);
   state.ball.vx = (dx / dist) * speed;
   state.ball.vy = (dy / dist) * speed;
-  state.ball.vz = 120 + power * 230 + (momentumBoost ? 70 : 0);
+  state.ball.vz = 40 + power * 120 + (momentumBoost ? 40 : 0);
   state.ball.z = 2;
   state.ball.owner = null;
   state.ball.intended = null;
@@ -77,7 +77,7 @@ function bounceOffPosts(state) {
   const b = state.ball, cy = pitchCenterY();
   for (const gx of [PITCH.left, PITCH.right]) {
     for (const gy of [cy - PITCH.goalHalf, cy + PITCH.goalHalf]) {
-      if (Math.hypot(b.x - gx, b.y - gy) < 11 && b.z < 50) {
+      if (Math.hypot(b.x - gx, b.y - gy) < 7 && b.z < 50) {
         b.vx = -b.vx * 0.55; b.vy += (b.y - gy) * 6;
         b.x += b.vx * 0.02;
       }
@@ -90,8 +90,9 @@ function collectLooseBall(state, events) {
   if (b.z > 30) return;
   const speed = Math.hypot(b.vx, b.vy);
   for (const p of state.players) {
+    if (b.shotBy === p.id && speed > 200) continue;
     if (b.intended && p.id !== b.intended && p.team === b.lastTouch && speed > 130) continue;
-    const reach = p.role === "GK" ? 30 : 20;
+    const reach = p.role === "GK" ? 24 + (p.dive > 0 ? 10 : 0) : 20;
     if (Math.hypot(p.x - b.x, p.y - b.y) < reach) {
       if (p.role === "GK" && speed > 380) {
         p.dive = 0.5;

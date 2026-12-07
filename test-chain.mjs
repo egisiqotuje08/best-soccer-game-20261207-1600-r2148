@@ -3,6 +3,7 @@
 
 import { PITCH, MATCH, FORMATIONS, pitchCenterY } from "./game/js/config.js";
 import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, clockText, matchMinute, switchFormation } from "./game/js/state.js";
+import { runMatchFlowTests } from "./game/js/match-tests.js";
 import { buildLivePassingLanes, shapePassingTriangle, staminaDrain, speedFactor, updateTeammateShape } from "./game/js/players.js";
 import { passBallTravel, shotTrajectory, stepBallPhysics, giveBall, ballScale } from "./game/js/ball.js";
 import { buildMomentumFromPass, decayMomentum, momentumPowerShotReady, spendMomentumOnShot } from "./game/js/momentum.js";
@@ -84,8 +85,8 @@ const shooter = playerById(s, "ember-6");
 shooter.x = 980; shooter.y = pitchCenterY();
 giveBall(s, shooter);
 s.ball.x = 998; s.ball.y = pitchCenterY();
-const traj = shotTrajectory(s, shooter, PITCH.right, pitchCenterY() - 20, 0.9, true);
-check("shot has rise", traj.rise > 200);
+const traj = shotTrajectory(s, shooter, PITCH.right, pitchCenterY() - 40, 0.9, true);
+check("shot has rise", traj.rise > 150);
 check("momentum shot counted", s.momentumShots === 1);
 let maxZ = 0;
 const shotEvents = [];
@@ -183,6 +184,11 @@ const hist = switchFormation(s, "2-2-2");
 check("formation switch recorded", hist.includes("2-3-1") && hist.includes("2-2-2"));
 check("ember homes moved to 2-2-2", Math.abs(playerById(s, "ember-6").hx - (PITCH.left + 0.66 * (PITCH.right - PITCH.left))) < 2);
 check("harbor homes untouched", playerById(s, "harbor-6").hx < PITCH.left + 400);
+
+// 16. Match-flow test suite (match-tests.js) runs green end to end
+const flow = runMatchFlowTests();
+check("match-flow suite all pass", flow.failed === 0 && flow.total >= 9);
+for (const [name, ok] of flow.results) check("flow: " + name, ok);
 
 console.log("test-chain: " + steps + " steps, " + failures + " failures");
 process.exit(failures ? 1 : 0);
