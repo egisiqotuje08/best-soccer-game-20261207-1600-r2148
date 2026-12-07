@@ -3,8 +3,8 @@
 
 import { createMatchState, buildSquads, resetKickoff, advanceClock, playerById, ballOwner, registerGoal, switchFormation, switchDefender } from "./state.js";
 import { passBallTravel, stepBallPhysics, shotTrajectory } from "./ball.js";
-import { buildMomentumFromPass, momentumPowerShotReady } from "./momentum.js";
-import { harborAttackDecision } from "./ai.js";
+import { buildMomentumFromPass, momentumPowerShotReady, buildCounterFromTurnover, counterattackReady } from "./momentum.js";
+import { harborAttackDecision, applyPressingTrap } from "./ai.js";
 import { shapePassingTriangle, staminaDrain } from "./players.js";
 
 function freshMatch(seed) {
@@ -91,6 +91,51 @@ export function testDefensiveSwitchStopsCounter(results) {
   results.push(["Ember keeper stops the counterattack", state.countersStopped === 1 && events.some((e) => e.type === "save")]);
 }
 
+// The defensive payoff loop: cut the lane, fill Counter, and the next shaped pass pays double.
+export function testLaneCutBuildsCounterattack(results) {
+  const state = freshMatch(17);
+  const carrier = playerById(state, "harbor-6");
+  const target = playerById(state, "harbor-5");
+  const cutter = playerById(state, "ember-3");
+  carrier.x = 380; carrier.y = 408; target.x = 560; target.y = 250;
+  cutter.x = 470; cutter.y = 329;
+  state.ball.owner = carrier.id; state.ball.x = carrier.x; state.ball.y = carrier.y;
+  for (const p of state.players) p.hasBall = p.id === carrier.id;
+  passBallTravel(state, carrier, target);
+  const events = [];
+  let guard = 0;
+  while (!events.some((e) => e.type === "lane-cut") && guard < 600) { stepBallPhysics(state, 1 / 60, events); guard++; }
+  results.push(["lane cut intercepts the Harbor pass", events.some((e) => e.type === "lane-cut") && state.ball.owner === cutter.id]);
+  results.push(["lane cut pays +25 Counter", state.counter === 25 && state.turnoversWon === 1]);
+  buildCounterFromTurnover(state, "tackle");
+  results.push(["second turnover arms the counterattack", counterattackReady(state) && state.counter === 50]);
+  state.momentum = 40;
+  const gain = buildMomentumFromPass(state, cutter, playerById(state, "ember-5"), { forward: 120 });
+  results.push(["counterattack pass pays double momentum and spends Counter", gain >= 22 && state.counter === 0 && state.momentum >= 62]);
+}
+
+// A second match shape: 3-2-1 homes, and HIGH pressing hunts faster than LOW.
+export function testSecondFormationPressingScenario(results) {
+  const state = freshMatch(19);
+  const before = playerById(state, "ember-1").hx;
+  switchFormation(state, "3-2-1");
+  results.push(["3-2-1 reshapes the back line", playerById(state, "ember-1").hx !== before]);
+  const carrier = playerById(state, "harbor-6");
+  carrier.x = 640; carrier.y = 408;
+  state.ball.owner = carrier.id; state.ball.x = carrier.x; state.ball.y = carrier.y;
+  for (const p of state.players) p.hasBall = p.id === carrier.id;
+  const presserLow = playerById(state, "ember-3");
+  presserLow.x = 700; presserLow.y = 408;
+  const striker = playerById(state, "ember-6");
+  striker.x = 920; striker.y = 300;
+  applyPressingTrap(state, "ember", 0.1, 0);
+  const lowX = presserLow.x;
+  presserLow.x = 700;
+  applyPressingTrap(state, "ember", 0.1, 2);
+  results.push(["HIGH pressing closes the carrier faster than LOW", presserLow.x < lowX]);
+  results.push(["pressing marks the hunter and drains him", presserLow.pressing === true && presserLow.stamina < 100]);
+}
+
 export function runMatchFlowTests() {
   const results = [];
   testKickoffAndPassTravel(results);
@@ -98,6 +143,8 @@ export function runMatchFlowTests() {
   testStaminaPunishesChasing(results);
   testHarborCounterattack(results);
   testDefensiveSwitchStopsCounter(results);
+  testLaneCutBuildsCounterattack(results);
+  testSecondFormationPressingScenario(results);
   testFormationSwitchAndFullTime(results);
   const failed = results.filter(([, ok]) => !ok);
   return { total: results.length, failed: failed.length, results };

@@ -81,12 +81,14 @@ export function teamShapeTarget(state, player) {
 export function updateTeammateShape(state, dt) {
   const carrier = ballOwner(state);
   const triangle = carrier ? shapePassingTriangle(state, carrier) : [];
+  const counterBoost = (state.counter || 0) >= MATCH.counterAt ? 1.15 : 1;
   for (const p of state.players) {
     if (p.hasBall) continue;
     if (p.id === state.activeId && p.team === "ember") continue;
-    if (triangle.includes(p)) { movePlayerToward(p, p.tx, p.ty, dt, 0.92, "run"); continue; }
+    const boost = p.team === "ember" ? counterBoost : 1;
+    if (triangle.includes(p)) { movePlayerToward(p, p.tx, p.ty, dt, 0.92 * boost, "run"); continue; }
     const t = teamShapeTarget(state, p);
-    movePlayerToward(p, t.x, t.y, dt, 0.8, "run");
+    movePlayerToward(p, t.x, t.y, dt, 0.8 * boost, "run");
   }
   return triangle;
 }

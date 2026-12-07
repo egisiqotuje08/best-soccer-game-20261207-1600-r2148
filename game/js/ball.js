@@ -3,6 +3,7 @@
 import { PITCH, TEAMS, MATCH, pitchCenterY } from "./config.js";
 import { ballOwner, playerById, registerGoal } from "./state.js";
 import { clamp } from "./players.js";
+import { buildCounterFromTurnover } from "./momentum.js";
 
 export function passBallTravel(state, from, to) {
   const lead = 0.35;
@@ -97,15 +98,23 @@ function collectLooseBall(state, events) {
     if (Math.hypot(p.x - b.x, p.y - b.y) < reach) {
       if (p.role === "GK" && speed > 380) {
         p.dive = 0.5;
-        if (p.team === "ember") state.countersStopped = (state.countersStopped || 0) + 1;
+        if (p.team === "ember") {
+          state.countersStopped = (state.countersStopped || 0) + 1;
+          buildCounterFromTurnover(state, "save");
+        }
         b.vx = -b.vx * 0.4 + (p.team === "ember" ? 130 : -130);
         b.vy = (b.y - p.y) * 4;
         b.shotBy = null;
         events.push({ type: "save", by: p });
         return;
       }
+      const laneCut = b.lastTouch === "harbor" && p.team === "ember" && b.intended && b.intended !== p.id;
       giveBall(state, p);
-      if (b.intended === p.id && b.passFrom) events.push({ type: "pass-complete", to: p, from: playerById(state, b.passFrom) });
+      if (laneCut) {
+        buildCounterFromTurnover(state, "lane-cut");
+        state.turnoversWon = (state.turnoversWon || 0) + 1;
+        events.push({ type: "lane-cut", by: p });
+      } else if (b.intended === p.id && b.passFrom) events.push({ type: "pass-complete", to: p, from: playerById(state, b.passFrom) });
       else events.push({ type: "collect", by: p });
       return;
     }

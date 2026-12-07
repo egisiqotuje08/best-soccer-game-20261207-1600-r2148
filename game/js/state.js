@@ -20,6 +20,8 @@ export function createMatchState(seed) {
     turnoversWon: 0,
     countersStopped: 0,
     defensiveSwitches: 0,
+    counter: 0,
+    counterGoals: 0,
     possessionTicks: { ember: 0, harbor: 0 },
     players: [],
     ball: null,
@@ -149,6 +151,10 @@ export function switchFormation(state, formation) {
 
 export function registerGoal(state, teamKey, scorer) {
   state.score[teamKey] += 1;
+  if (teamKey === "ember" && (state.counter || 0) >= MATCH.counterAt) {
+    state.counterGoals = (state.counterGoals || 0) + 1;
+    state.counter = 0;
+  }
   const minute = matchMinute(state);
   state.goals.push({ team: teamKey, scorer: scorer ? scorer.name : "—", minute });
   state.lastScorer = scorer ? scorer.name : null;

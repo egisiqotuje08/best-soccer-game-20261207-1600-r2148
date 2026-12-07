@@ -144,11 +144,11 @@ export function drawTackleSlide(ctx, state) {
   const s = state.tackleSlide;
   if (!s) return;
   const ang = Math.atan2(s.ty - s.y, s.tx - s.x);
-  ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4; ctx.lineCap = "round";
-  for (const off of [-14, 0, 14]) {
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+  for (const off of [-12, 0, 12]) {
     const px = Math.cos(ang + Math.PI / 2) * off, py = Math.sin(ang + Math.PI / 2) * off;
     ctx.beginPath();
-    ctx.moveTo(s.x + px - Math.cos(ang) * 46, s.y + py - Math.sin(ang) * 46);
+    ctx.moveTo(s.x + px - Math.cos(ang) * 30, s.y + py - Math.sin(ang) * 30);
     ctx.lineTo(s.x + px + Math.cos(ang) * 10, s.y + py + Math.sin(ang) * 10);
     ctx.stroke();
   }
@@ -203,8 +203,8 @@ export function drawBall(ctx, state) {
       ctx.beginPath(); ctx.moveTo(t0.x, t0.y - t0.z * 0.5); ctx.lineTo(t1.x, t1.y - t1.z * 0.5); ctx.stroke();
     }
     ctx.lineCap = "butt";
-    // Ghost frames along the flight path: a still image that still moves.
-    for (let i = 0; i < b.trail.length; i += 2) {
+    // Ghost frames mark a traveling pass; a power shot keeps only its ribbon, so the cover stays clean.
+    for (let i = 0; !b.momentumShot && i < b.trail.length; i += 2) {
       const t = b.trail[i];
       ctx.fillStyle = "rgba(255,255,255,0.28)";
       ctx.beginPath(); ctx.arc(t.x, t.y - t.z * 0.5, 5 + i * 0.9, 0, Math.PI * 2); ctx.fill();

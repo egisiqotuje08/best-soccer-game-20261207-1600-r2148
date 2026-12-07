@@ -37,7 +37,7 @@ export const MATCH = {
   playerR: 18, ballR: 14,
   baseSpeed: 238, sprintBoost: 1.42,
   passSpeed: 460, shotBaseSpeed: 560,
-  momentumShotAt: 70,
+  momentumShotAt: 70, counterAt: 50,
 };
 
 export const PRESSING_LEVELS = ["LOW", "MEDIUM", "HIGH"];

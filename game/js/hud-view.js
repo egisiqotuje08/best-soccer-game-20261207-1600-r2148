@@ -2,7 +2,7 @@
 
 import { VIEW, MATCH, PRESSING_LEVELS } from "./config.js";
 import { clockText } from "./state.js";
-import { momentumLabel } from "./momentum.js";
+import { momentumLabel, counterLabel, counterattackReady } from "./momentum.js";
 
 const FONT = "'Segoe UI', Arial, sans-serif";
 
@@ -59,6 +59,16 @@ export function drawCommentaryTicker(ctx, state) {
     ctx.fillStyle = "#ff5964"; ctx.fillRect(980, 676, 220 * state.charge, 16);
     ctx.fillStyle = "#ffffff"; ctx.font = "700 20px " + FONT;
     ctx.fillText("SHOT POWER", 980, 668);
+  } else if ((state.counter || 0) > 0) {
+    ctx.fillStyle = counterattackReady(state) ? "#ffd23f" : "#ffffff";
+    ctx.font = "800 20px " + FONT;
+    ctx.fillText(counterLabel(state), 980, 668);
+    ctx.fillStyle = "#26335c"; ctx.fillRect(980, 676, 220, 16);
+    ctx.fillStyle = counterattackReady(state) ? "#ffd23f" : "#40e0d0";
+    ctx.fillRect(980, 676, (220 * Math.min(100, state.counter)) / 100, 16);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+    ctx.strokeRect(980, 676, 220, 16);
+    ctx.beginPath(); ctx.moveTo(980 + 220 * 0.5, 676); ctx.lineTo(980 + 220 * 0.5, 692); ctx.stroke();
   }
 }
 
@@ -90,11 +100,11 @@ export function drawFullTimePanel(ctx, state) {
   ctx.fillText("EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 296);
   const total = Math.max(1, state.possessionTicks.ember + state.possessionTicks.harbor);
   const poss = Math.round((state.possessionTicks.ember / total) * 100);
-  ctx.font = "600 24px " + FONT; ctx.textAlign = "left";
+  ctx.font = "600 23px " + FONT; ctx.textAlign = "left";
   const lines = [
     "Possession: Ember " + poss + "% — Harbor " + (100 - poss) + "%",
     "Shaped passes: " + state.passes + " · Momentum shots: " + state.momentumShots + " · Turnovers won: " + (state.turnoversWon || 0),
-    "Counters stopped: " + (state.countersStopped || 0) + " · Defensive switches: " + (state.defensiveSwitches || 0),
+    "Counters stopped: " + (state.countersStopped || 0) + " · Counter goals: " + (state.counterGoals || 0) + " · Switches: " + (state.defensiveSwitches || 0),
     "Formation: " + (state.formationHistory || state.formation) + " · Pressing: " + PRESSING_LEVELS[state.pressing],
     "Scorers: " + (state.goals.map((g) => g.scorer + " " + g.minute + "'").join(", ") || "none"),
   ];

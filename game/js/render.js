@@ -7,7 +7,10 @@ import { drawScoreboardClock, drawCommentaryTicker, drawGoalBanner, drawFullTime
 
 const FONT = "'Segoe UI', Arial, sans-serif";
 
-export function renderFrame(ctx, state) {
+// One frame, back to front: pitch, crowd, goals, lanes, players, ball, HUD, banners.
+export const FRAME_LAYERS = ["pitch", "crowd", "goals", "lanes", "players", "ball", "hud", "banners"];
+
+export function renderFrameBackToFront(ctx, state) {
   drawPitchMarkings(ctx);
   drawCrowdStands(ctx, state);
   if (state.phase === "goal") drawCrowdFlags(ctx, state);
