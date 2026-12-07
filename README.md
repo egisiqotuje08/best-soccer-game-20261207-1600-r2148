@@ -1,10 +1,10 @@
 # AURORA DERBY: 7v7 MOMENTUM SOCCER — 90-MINUTE MATCHES, 3 FORMATIONS
 
 [![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
-[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
-[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600-r2148/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/egisiqotuje08/best-soccer-game-20261207-1600-r2148/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-A complete, original 7v7 soccer game for the desktop browser. Ember FC against Harbor City in the Aurora Derby: shape passing triangles to build **Momentum**, then spend it on a rising power shot. Pressing traps, stamina, three formations, a commentator who remembers the scorers, and a match that ends at full time with a rematch.
+A complete, original 7v7 soccer game for the desktop browser. Ember FC against Harbor City in the Aurora Derby: shape passing triangles to build **Momentum**, then spend it on a rising power shot — and win the ball back to build **Counter**, because turnovers arm a counterattack that pays double. Pressing traps, stamina, three formations, a commentator who remembers the scorers, and a match that ends at full time with a rematch.
 
 ## Play
 
