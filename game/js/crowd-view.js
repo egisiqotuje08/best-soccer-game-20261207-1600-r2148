@@ -56,10 +56,10 @@ export function drawCrowdStands(ctx, state) {
     ctx.beginPath(); ctx.arc(x, y, 4.6, 0, Math.PI * 2); ctx.fill();
     ctx.fillRect(x - 4.5, y + 4, 9, 7);
     if (state.phase === "goal") {
-      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(x - 4, y + 5); ctx.lineTo(x - 8, y - 4);
-      ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + 8, y - 4);
+      ctx.moveTo(x - 4, y + 5); ctx.lineTo(x - 10, y - 9);
+      ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + 10, y - 9);
       ctx.stroke();
     }
   }
@@ -67,13 +67,13 @@ export function drawCrowdStands(ctx, state) {
     // One gold cheer wave rolls the length of the stand, crest above the scoring end.
     const grad = ctx.createLinearGradient(0, 0, VIEW.width, 0);
     grad.addColorStop(0, "rgba(255,210,63,0.0)");
-    grad.addColorStop(0.72, "rgba(255,210,63,0.4)");
-    grad.addColorStop(1, "rgba(255,210,63,0.12)");
+    grad.addColorStop(0.72, "rgba(255,210,63,0.55)");
+    grad.addColorStop(1, "rgba(255,210,63,0.18)");
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(0, 122);
-    for (let x = 0; x <= VIEW.width; x += 64) ctx.lineTo(x, 122 - Math.max(0, Math.sin(x * 0.004 - 1.2)) * 14);
-    ctx.lineTo(VIEW.width, 136); ctx.lineTo(0, 136);
+    ctx.moveTo(0, 118);
+    for (let x = 0; x <= VIEW.width; x += 64) ctx.lineTo(x, 118 - Math.max(0, Math.sin(x * 0.004 - 1.2)) * 20);
+    ctx.lineTo(VIEW.width, 140); ctx.lineTo(0, 140);
     ctx.closePath(); ctx.fill();
   }
   ctx.fillStyle = "#101c3a";

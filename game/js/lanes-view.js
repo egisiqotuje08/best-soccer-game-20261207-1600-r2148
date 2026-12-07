@@ -46,6 +46,7 @@ export function drawRunArrow(ctx, state) {
 }
 
 export function drawPressingZone(ctx, state) {
+  if (state.hidePressingZone) return;
   const carrier = ballOwner(state) || (state.ball.passFrom ? playerById(state, state.ball.passFrom) : null);
   if (!carrier) return;
   ctx.fillStyle = "rgba(36,86,200,0.20)";
@@ -120,14 +121,14 @@ export function drawSwitchLane(ctx, state) {
 // Numbered beats of one sequence: 1 cut the lane, 2 split the trap, 3 counterattack.
 export function drawStepBadges(ctx, state) {
   if (!state.stepBadges) return;
-  ctx.font = "900 25px " + FONT; ctx.textAlign = "center";
+  ctx.font = "900 28px " + FONT; ctx.textAlign = "center";
   for (const b of state.stepBadges) {
     ctx.fillStyle = "#ffd23f";
-    ctx.beginPath(); ctx.arc(b.x, b.y, 19, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x, b.y, 22, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#0d1526"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(b.x, b.y, 19, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x, b.y, 22, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#0d1526";
-    ctx.fillText(String(b.n), b.x, b.y + 9);
+    ctx.fillText(String(b.n), b.x, b.y + 10);
   }
 }
 
