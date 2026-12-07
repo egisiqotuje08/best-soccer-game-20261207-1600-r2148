@@ -29,7 +29,7 @@ function setClock(half, minute, second) {
 }
 
 export function setupCoverScene() {
-  state.phase = "play"; state.shotFrozen = true; state.time = 12.4; state.showStamina = false;
+  state.phase = "play"; state.shotFrozen = true; state.time = 12.4; state.showStamina = false; state.hideCommentary = true;
   state.score = { ember: 2, harbor: 1 }; setClock(2, 78, 24);
   state.momentum = 86; state.crowdExcited = true; state.counter = 0;
   state.goals = [
@@ -61,7 +61,7 @@ export function setupCoverScene() {
 export function setupDepthScene() {
   state.phase = "play"; state.shotFrozen = true; state.time = 7.2;
   state.score = { ember: 1, harbor: 1 }; setClock(2, 54, 10);
-  state.momentum = 76; state.showDepth = true; state.counter = 65;
+  state.momentum = 76; state.showDepth = true; state.counter = 65; state.pressingLabel = false;
   place("ember-4", 640, 408, 84); place("ember-5", 768, 318, 71);
   place("ember-6", 872, 436, 66); place("ember-3", 556, 408, 90);
   place("ember-1", 330, 290, 94); place("ember-2", 340, 530, 92);

@@ -6,6 +6,39 @@ import { momentumLabel, counterLabel, counterattackReady } from "./momentum.js";
 
 const FONT = "'Segoe UI', Arial, sans-serif";
 
+// Team crests: Ember's flame, Harbor's wave — one motif from scoreboard to celebration.
+export function drawTeamCrest(ctx, teamKey, x, y, size) {
+  const s = size;
+  ctx.fillStyle = teamKey === "ember" ? "#a31630" : "#173a8a";
+  ctx.beginPath();
+  ctx.moveTo(x - s / 2, y - s / 2);
+  ctx.lineTo(x + s / 2, y - s / 2);
+  ctx.lineTo(x + s / 2, y + s * 0.1);
+  ctx.quadraticCurveTo(x + s / 2, y + s / 2, x, y + s / 2);
+  ctx.quadraticCurveTo(x - s / 2, y + s / 2, x - s / 2, y + s * 0.1);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2; ctx.stroke();
+  if (teamKey === "ember") {
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.32);
+    ctx.quadraticCurveTo(x + s * 0.26, y - s * 0.05, x + s * 0.14, y + s * 0.18);
+    ctx.quadraticCurveTo(x + s * 0.05, y + s * 0.3, x - s * 0.08, y + s * 0.24);
+    ctx.quadraticCurveTo(x - s * 0.26, y + s * 0.05, x - s * 0.1, y - s * 0.12);
+    ctx.quadraticCurveTo(x - s * 0.04, y - s * 0.22, x, y - s * 0.32);
+    ctx.closePath(); ctx.fill();
+  } else {
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+    for (const dy of [-0.14, 0.04, 0.22]) {
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.3, y + s * dy);
+      ctx.quadraticCurveTo(x - s * 0.1, y + s * (dy - 0.12), x + s * 0.05, y + s * dy);
+      ctx.quadraticCurveTo(x + s * 0.18, y + s * (dy + 0.1), x + s * 0.3, y + s * dy);
+      ctx.stroke();
+    }
+  }
+}
+
 export function drawScoreboardClock(ctx, state) {
   ctx.fillStyle = "#0d1526";
   ctx.fillRect(0, 0, VIEW.width, 84);
@@ -13,10 +46,12 @@ export function drawScoreboardClock(ctx, state) {
   ctx.fillRect(36, 16, 196, 52);
   ctx.fillStyle = "#2456c8";
   ctx.fillRect(560, 16, 196, 52);
+  drawTeamCrest(ctx, "ember", 58, 42, 30);
+  drawTeamCrest(ctx, "harbor", 582, 42, 30);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 32px " + FONT; ctx.textAlign = "center";
-  ctx.fillText("EMBER " + state.score.ember, 134, 52);
-  ctx.fillText(state.score.harbor + " HARBOR", 658, 52);
+  ctx.font = "800 28px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("EMBER " + state.score.ember, 156, 52);
+  ctx.fillText(state.score.harbor + " HARBOR", 680, 52);
   ctx.fillStyle = "#ffd23f";
   ctx.font = "800 34px " + FONT;
   ctx.fillText(clockText(state), 395, 52);
@@ -51,9 +86,11 @@ export function drawCommentaryTicker(ctx, state) {
   ctx.fillStyle = "#ffd23f";
   ctx.font = "800 22px " + FONT; ctx.textAlign = "left";
   ctx.fillText("LIVE", 36, 696);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 23px " + FONT;
-  ctx.fillText(state.commentary, 116, 696);
+  if (!state.hideCommentary) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 23px " + FONT;
+    ctx.fillText(state.commentary, 116, 696);
+  }
   if (state.charge > 0) {
     ctx.fillStyle = "#26335c"; ctx.fillRect(980, 676, 220, 16);
     ctx.fillStyle = "#ff5964"; ctx.fillRect(980, 676, 220 * state.charge, 16);
@@ -78,6 +115,8 @@ export function drawGoalBanner(ctx, state) {
   ctx.fillRect(340, 196, 600, 124);
   ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
   ctx.strokeRect(340, 196, 600, 124);
+  drawTeamCrest(ctx, "ember", 392, 258, 44);
+  drawTeamCrest(ctx, "ember", 888, 258, 44);
   ctx.fillStyle = "#ffd23f";
   ctx.font = "900 68px " + FONT; ctx.textAlign = "center";
   ctx.fillText("GOAL!", 640, 262);

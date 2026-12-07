@@ -52,6 +52,7 @@ export function drawPressingZone(ctx, state) {
   ctx.beginPath(); ctx.arc(carrier.x, carrier.y, 92, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "rgba(124,199,255,0.8)"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(carrier.x, carrier.y, 92, 0, Math.PI * 2); ctx.stroke();
+  if (state.pressingLabel === false) return;
   ctx.font = "800 24px " + FONT; ctx.textAlign = "center";
   const zw = ctx.measureText("PRESSING ZONE").width + 24;
   ctx.fillStyle = "rgba(13,21,38,0.85)";

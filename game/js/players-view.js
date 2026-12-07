@@ -7,49 +7,74 @@ export function drawPlayers(ctx, state) {
   for (const p of state.players) drawPlayer(ctx, state, p);
 }
 
+// Footballers, not pawns: jersey torso with sleeves, a big shirt number, shorts, boots, and a head.
 function drawPlayer(ctx, state, p) {
   const kit = TEAMS[p.team];
+  const dy = p.dive > 0 ? (p.y < pitchCenterY() ? -5 : 5) : 0;
   ctx.fillStyle = "rgba(0,0,0,0.42)";
-  ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 20, 20, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 25, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
   if (p.id === state.activeId && state.phase === "play") {
     ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 27, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 22, 26, 10, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#ffd23f";
-    ctx.beginPath(); ctx.moveTo(p.x - 8, p.y - 38); ctx.lineTo(p.x + 8, p.y - 38); ctx.lineTo(p.x, p.y - 27); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(p.x - 8, p.y - 42); ctx.lineTo(p.x + 8, p.y - 42); ctx.lineTo(p.x, p.y - 31); ctx.closePath(); ctx.fill();
   }
   if (p.pressing) {
     ctx.strokeStyle = "rgba(124,199,255,0.9)"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 22, 23, 9, 0, 0, Math.PI * 2); ctx.stroke();
   }
-  const diveShift = p.dive > 0 ? (p.y < pitchCenterY() ? -14 : 14) : 0;
+  // Boots and shorts.
+  ctx.fillStyle = "#20242e";
+  ctx.fillRect(p.x - 10, p.y + 18 + dy, 7, 6);
+  ctx.fillRect(p.x + 3, p.y + 18 + dy, 7, 6);
   ctx.fillStyle = kit.shorts;
-  ctx.fillRect(p.x - 11, p.y + 8, 22, 10);
-  const shirtGrad = ctx.createRadialGradient(p.x - 6, p.y - 8 + diveShift * 0.3, 3, p.x, p.y + diveShift * 0.3, MATCH.playerR + 4);
-  shirtGrad.addColorStop(0, p.role === "GK" ? "#ffc44d" : kit.trim);
-  shirtGrad.addColorStop(0.35, p.role === "GK" ? kit.gkShirt : kit.shirt);
+  ctx.fillRect(p.x - 12, p.y + 8 + dy, 24, 11);
+  ctx.strokeStyle = kit.shirtDark; ctx.lineWidth = 2;
+  ctx.strokeRect(p.x - 12, p.y + 8 + dy, 24, 11);
+  // Sleeves.
+  ctx.fillStyle = kit.shirtDark;
+  ctx.beginPath();
+  ctx.moveTo(p.x - 15, p.y - 13 + dy); ctx.lineTo(p.x - 21, p.y - 3 + dy); ctx.lineTo(p.x - 14, p.y - 1 + dy); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(p.x + 15, p.y - 13 + dy); ctx.lineTo(p.x + 21, p.y - 3 + dy); ctx.lineTo(p.x + 14, p.y - 1 + dy); ctx.closePath(); ctx.fill();
+  // Jersey torso with aurora trim.
+  const shirtGrad = ctx.createLinearGradient(p.x, p.y - 15 + dy, p.x, p.y + 10 + dy);
+  shirtGrad.addColorStop(0, p.role === "GK" ? "#ffc44d" : kit.shirt);
   shirtGrad.addColorStop(1, kit.shirtDark);
   ctx.fillStyle = shirtGrad;
-  ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = kit.shirtDark; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(p.x, p.y + diveShift * 0.3, MATCH.playerR - 4, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(p.x - 15, p.y - 15 + dy, 30, 25, 6); ctx.fill();
+  ctx.strokeStyle = kit.shirtDark; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(p.x - 15, p.y - 15 + dy, 30, 25, 6); ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(p.x - 15, p.y - 15 + dy, 30, 25, 6); ctx.clip();
   if (p.team === "ember") {
-    const sash = ctx.createLinearGradient(p.x - 12, p.y + 9, p.x + 12, p.y - 9);
+    const sash = ctx.createLinearGradient(p.x - 15, p.y + 10 + dy, p.x + 15, p.y - 15 + dy);
     sash.addColorStop(0, "#40e0d0"); sash.addColorStop(0.55, "#ffffff"); sash.addColorStop(1, "#a878ff");
     ctx.strokeStyle = sash; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(p.x - 13, p.y + 10); ctx.lineTo(p.x + 13, p.y - 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x - 16, p.y + 8 + dy); ctx.lineTo(p.x + 16, p.y - 13 + dy); ctx.stroke();
   } else {
     const band = ctx.createLinearGradient(p.x - 15, p.y, p.x + 15, p.y);
     band.addColorStop(0, "#40e0d0"); band.addColorStop(0.5, "#ffd23f"); band.addColorStop(1, "#a878ff");
     ctx.fillStyle = band;
-    ctx.fillRect(p.x - 15, p.y - 4, 30, 9);
+    ctx.fillRect(p.x - 15, p.y - 6 + dy, 30, 7);
   }
+  ctx.restore();
+  // Shirt number: the role reads at a glance (1 keeper, 2-3 defence, 4-6 midfield, 7 striker).
+  ctx.font = "900 17px 'Segoe UI', Arial, sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(13,21,38,0.75)";
+  ctx.fillText(String(p.index + 1), p.x + 1, p.y + 4 + dy);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(String(p.index + 1), p.x, p.y + 3 + dy);
+  // Head with hair.
   ctx.fillStyle = kit.skin[p.index % kit.skin.length];
-  ctx.beginPath(); ctx.arc(p.x, p.y - 6 + diveShift * 0.3, 8.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x, p.y - 22 + dy, 8, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#20242e";
-  ctx.fillRect(p.x - 9, p.y + 17, 7, 6);
-  ctx.fillRect(p.x + 2, p.y + 17, 7, 6);
+  ctx.beginPath(); ctx.arc(p.x, p.y - 24 + dy, 8, Math.PI, Math.PI * 2); ctx.fill();
+  if (p.role === "GK") {
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath(); ctx.arc(p.x - 19, p.y + 2 + dy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + 19, p.y + 2 + dy, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
   if (state.showStamina !== false) drawStaminaBar(ctx, p);
 }
 
