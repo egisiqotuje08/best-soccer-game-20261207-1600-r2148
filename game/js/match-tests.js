@@ -136,6 +136,48 @@ export function testSecondFormationPressingScenario(results) {
   results.push(["pressing marks the hunter and drains him", presserLow.pressing === true && presserLow.stamina < 100]);
 }
 
+// Breadth, not one lucky seed: six full matches across formations, pressing levels, and seeds.
+export function testVariedFullMatches(results) {
+  const combos = [
+    { seed: 3, formation: "2-3-1", pressing: 2 },
+    { seed: 5, formation: "3-2-1", pressing: 0 },
+    { seed: 11, formation: "2-2-2", pressing: 1 },
+    { seed: 23, formation: "3-2-1", pressing: 2 },
+    { seed: 31, formation: "2-2-2", pressing: 0 },
+    { seed: 47, formation: "2-3-1", pressing: 1 },
+  ];
+  let finished = 0;
+  let countersConsistent = 0;
+  for (const combo of combos) {
+    const state = freshMatch(combo.seed);
+    switchFormation(state, combo.formation);
+    state.pressing = combo.pressing;
+    const carrier = ballOwner(state);
+    const mate = playerById(state, "ember-5");
+    passBallTravel(state, carrier, mate);
+    let guard = 0;
+    while (state.ball.owner === null && guard < 600) { stepBallPhysics(state, 1 / 60, []); guard++; }
+    const triangle = shapePassingTriangle(state, mate);
+    buildMomentumFromPass(state, mate, triangle[0], { forward: 120 });
+    const harborCarrier = playerById(state, "harbor-6");
+    harborCarrier.x = 300; harborCarrier.y = 408;
+    state.ball.owner = harborCarrier.id; state.ball.x = harborCarrier.x; state.ball.y = harborCarrier.y;
+    for (const p of state.players) p.hasBall = p.id === harborCarrier.id;
+    switchDefender(state);
+    const events = [];
+    harborAttackDecision(state, 1 / 60, events);
+    guard = 0;
+    while (state.ball.owner === null && guard < 600) { stepBallPhysics(state, 1 / 60, events); guard++; }
+    state.half = 2; state.clockSec = 0; state.phase = "play";
+    guard = 0;
+    while (state.phase !== "fulltime" && guard < 20000) { advanceClock(state, 1 / 60); guard++; }
+    if (state.phase === "fulltime") finished += 1;
+    if (state.defensiveSwitches >= 1 && state.passes >= 1 && state.momentum >= 0 && state.counter >= 0) countersConsistent += 1;
+  }
+  results.push(["six varied matches all reach full time", finished === 6]);
+  results.push(["counters stay consistent across formations and pressing levels", countersConsistent === 6]);
+}
+
 export function runMatchFlowTests() {
   const results = [];
   testKickoffAndPassTravel(results);
@@ -145,6 +187,7 @@ export function runMatchFlowTests() {
   testDefensiveSwitchStopsCounter(results);
   testLaneCutBuildsCounterattack(results);
   testSecondFormationPressingScenario(results);
+  testVariedFullMatches(results);
   testFormationSwitchAndFullTime(results);
   const failed = results.filter(([, ok]) => !ok);
   return { total: results.length, failed: failed.length, results };

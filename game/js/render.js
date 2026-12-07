@@ -1,8 +1,10 @@
 // Render orchestrator: one frame, drawn back to front from the view modules.
 // Aurora Derby: momentum is earned by shaping triangles, never by chasing shadows.
 
-import { drawPitchMarkings, drawGoals, drawCrowdStands, drawCrowdFlags } from "./pitch-view.js";
-import { drawPassingLanes, drawPressingZone, drawPlayers, drawBall, drawTrapSplitMoment, drawSwitchLane, drawRunArrow, drawTackleSlide, drawCutLane } from "./players-view.js";
+import { drawPitchMarkings, drawGoals } from "./pitch-view.js";
+import { drawCrowdStands, drawCrowdFlags } from "./crowd-view.js";
+import { drawPassingLanes, drawPressingZone, drawTrapSplitMoment, drawSwitchLane, drawRunArrow, drawCutLane, drawShotAimIndicator } from "./lanes-view.js";
+import { drawPlayers, drawBall, drawTackleSlide } from "./players-view.js";
 import { drawScoreboardClock, drawCommentaryTicker, drawGoalBanner, drawFullTimePanel, drawMenuTactics } from "./hud-view.js";
 
 const FONT = "'Segoe UI', Arial, sans-serif";
@@ -18,6 +20,7 @@ export function renderFrameBackToFront(ctx, state) {
   if (state.showDepth || state.phase === "play") drawPassingLanes(ctx, state, !!state.showDepth);
   if (state.showDepth) drawPressingZone(ctx, state);
   drawRunArrow(ctx, state);
+  drawShotAimIndicator(ctx, state);
   drawCutLane(ctx, state);
   drawTackleSlide(ctx, state);
   drawPlayers(ctx, state);

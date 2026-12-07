@@ -31,12 +31,15 @@ The game's own source is split into one-job files under `game/js/`:
 - `momentum.js` — momentum earned by shaped passes, power-shot spending
 - `commentary.js` — commentator with scorer memory
 - `input.js` — keyboard and mouse control
-- `pitch-view.js` — marked pitch with aurora center motif, goals, aurora stands and crowd
-- `players-view.js` — kits, ball, passing lanes, pressing zone, stamina bars
-- `hud-view.js` — broadcast scoreboard and clock, momentum meter, banners, panels
-- `render.js` — frame orchestrator drawing the views back to front
-- `match-tests.js` — headless match-flow tests: pass travel, trap-split momentum, stamina, Harbor counterattack, full time
-- `main.js` — game loop, phases, deterministic screenshot scenes
+- `pitch-view.js` — marked pitch with aurora center motif, white-post goals
+- `crowd-view.js` — aurora ribbons, tiered stands, cheer wave, confetti, flags
+- `lanes-view.js` — passing lanes, pressing zone, trap split, run arrow, cut lane, shot aim
+- `players-view.js` — kits, stamina bars, tackle slide, ball
+- `hud-view.js` — broadcast scoreboard and clock, momentum and counter meters, banners, panels
+- `render.js` — frame orchestrator drawing the views back to front in named layers
+- `match-tests.js` — headless match-flow tests: pass travel, trap-split momentum, stamina, Harbor counterattack, lane-cut counterattacks, six varied full matches, full time
+- `game-loop.js` — match clock, phases, event orchestration, sound
+- `main.js` — initialization and deterministic screenshot scenes
 
 ## Hand-in
 
