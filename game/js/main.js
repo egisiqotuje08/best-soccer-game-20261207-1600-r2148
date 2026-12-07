@@ -61,7 +61,7 @@ export function setupCoverScene() {
 export function setupDepthScene() {
   state.phase = "play"; state.shotFrozen = true; state.time = 7.2;
   state.score = { ember: 1, harbor: 1 }; setClock(2, 54, 10);
-  state.momentum = 76; state.showDepth = true; state.counter = 65; state.pressingLabel = false; state.showStamina = false; state.hidePressingZone = true;
+  state.momentum = 76; state.showDepth = true; state.counter = 65; state.pressingLabel = false; state.showStamina = false; state.hidePressingZone = true; state.hideTrapPills = true; state.ballScale = 1.45;
   place("ember-4", 640, 408, 84); place("ember-5", 768, 318, 71);
   place("ember-6", 872, 436, 66); place("ember-3", 556, 408, 90);
   place("ember-1", 330, 290, 94); place("ember-2", 340, 530, 92);

@@ -124,7 +124,7 @@ export function drawBall(ctx, state) {
   }
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.beginPath(); ctx.ellipse(b.x + ballShadowOffset(b), b.y + 13, 13 + b.z * 0.22, 5 + b.z * 0.06, 0, 0, Math.PI * 2); ctx.fill();
-  const r = MATCH.ballR * ballScale(b);
+  const r = MATCH.ballR * ballScale(b) * (state.ballScale || 1);
   const by = b.y - b.z * 0.5;
   if (b.momentumShot) {
     ctx.strokeStyle = "rgba(255,210,63,0.9)"; ctx.lineWidth = 4;

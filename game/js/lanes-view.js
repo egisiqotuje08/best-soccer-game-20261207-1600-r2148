@@ -64,7 +64,7 @@ export function drawPressingZone(ctx, state) {
 
 export function drawTrapSplitMoment(ctx, state) {
   const t = state.trapSplit;
-  if (!t || state.time > t.until) return;
+  if (!t || state.time > t.until || state.hideTrapPills) return;
   ctx.fillStyle = "#ffd23f";
   const label = "+18 MOMENTUM";
   ctx.font = "800 26px " + FONT;
