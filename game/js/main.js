@@ -31,7 +31,7 @@ function setClock(half, minute, second) {
 export function setupCoverScene() {
   state.phase = "play"; state.shotFrozen = true; state.time = 12.4; state.showStamina = false;
   state.score = { ember: 2, harbor: 1 }; setClock(2, 78, 24);
-  state.momentum = 86; state.crowdExcited = true; state.counter = 25;
+  state.momentum = 86; state.crowdExcited = true; state.counter = 0;
   state.goals = [
     { team: "ember", scorer: "Bima", minute: 34 },
     { team: "harbor", scorer: "Milo", minute: 51 },
@@ -41,8 +41,7 @@ export function setupCoverScene() {
   place("ember-5", 876, 322, 88); place("ember-3", 748, 402, 91);
   place("ember-1", 300, 300, 95); place("ember-2", 310, 520, 93);
   place("ember-0", 116, 408, 100);
-  const slider = place("harbor-2", 1018, 464, 41); slider.pressing = true;
-  state.tackleSlide = { x: 1018, y: 464, tx: 962, ty: 430 };
+  place("harbor-2", 1018, 464, 41);
   place("harbor-4", 962, 296, 71);
   place("harbor-1", 1082, 236, 79); place("harbor-5", 800, 250, 84);
   place("harbor-3", 690, 560, 86); place("harbor-6", 520, 408, 77);
@@ -56,7 +55,6 @@ export function setupCoverScene() {
     { x: 1030, y: 405, z: 42 }, { x: 1044, y: 400, z: 52 },
   ];
   state.activeId = "ember-6";
-  state.aimIndicator = { from: { x: 962, y: 430 }, to: { x: 1188, y: 390 } };
   state.commentary = "Rian's third shaped move — the meter is full, and the shot is rising!";
 }
 
@@ -83,6 +81,11 @@ export function setupDepthScene() {
   state.trapSplit = { x: 768, y: 266, until: 999, presserX: 452, presserY: 252 };
   state.runArrow = { from: { x: 890, y: 430 }, to: { x: 1016, y: 416 } };
   state.cutLane = { from: { x: 380, y: 408 }, to: { x: 556, y: 408 }, x: 468, y: 408, labelX: 468, labelY: 478 };
+  state.stepBadges = [
+    { n: 1, x: 468, y: 368 },
+    { n: 2, x: 640, y: 352 },
+    { n: 3, x: 1004, y: 380 },
+  ];
   state.activeId = "ember-5";
   state.commentary = "Bima splits the trap — Fajar is free, the meter jumps to 76%, Rian is running!";
 }

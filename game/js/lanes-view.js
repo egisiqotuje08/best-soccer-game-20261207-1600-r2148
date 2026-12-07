@@ -116,6 +116,20 @@ export function drawSwitchLane(ctx, state) {
   ctx.fillText(label, 987, 553);
 }
 
+// Numbered beats of one sequence: 1 cut the lane, 2 split the trap, 3 counterattack.
+export function drawStepBadges(ctx, state) {
+  if (!state.stepBadges) return;
+  ctx.font = "900 22px " + FONT; ctx.textAlign = "center";
+  for (const b of state.stepBadges) {
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath(); ctx.arc(b.x, b.y, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#0d1526"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#0d1526";
+    ctx.fillText(String(b.n), b.x, b.y + 8);
+  }
+}
+
 // The player's aim, made visible: a dashed line from the selected shooter to the goal-mouth target ring.
 export function drawShotAimIndicator(ctx, state) {
   const a = state.aimIndicator;

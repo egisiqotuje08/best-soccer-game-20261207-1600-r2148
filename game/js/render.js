@@ -3,7 +3,7 @@
 
 import { drawPitchMarkings, drawGoals } from "./pitch-view.js";
 import { drawCrowdStands, drawCrowdFlags } from "./crowd-view.js";
-import { drawPassingLanes, drawPressingZone, drawTrapSplitMoment, drawSwitchLane, drawRunArrow, drawCutLane, drawShotAimIndicator } from "./lanes-view.js";
+import { drawPassingLanes, drawPressingZone, drawTrapSplitMoment, drawSwitchLane, drawRunArrow, drawCutLane, drawShotAimIndicator, drawStepBadges } from "./lanes-view.js";
 import { drawPlayers, drawBall, drawTackleSlide } from "./players-view.js";
 import { drawScoreboardClock, drawCommentaryTicker, drawGoalBanner, drawFullTimePanel, drawMenuTactics } from "./hud-view.js";
 
@@ -26,6 +26,7 @@ export function renderFrameBackToFront(ctx, state) {
   drawPlayers(ctx, state);
   drawBall(ctx, state);
   drawTrapSplitMoment(ctx, state);
+  drawStepBadges(ctx, state);
   drawSwitchLane(ctx, state);
   drawScoreboardClock(ctx, state);
   drawCommentaryTicker(ctx, state);
