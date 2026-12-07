@@ -1,0 +1,131 @@
+// HUD view: broadcast scoreboard, momentum meter, ticker, banners, panels. One job: the overlay.
+
+import { VIEW, MATCH, PRESSING_LEVELS } from "./config.js";
+import { clockText } from "./state.js";
+import { momentumLabel } from "./momentum.js";
+
+const FONT = "'Segoe UI', Arial, sans-serif";
+
+export function drawScoreboardClock(ctx, state) {
+  ctx.fillStyle = "#0d1526";
+  ctx.fillRect(0, 0, VIEW.width, 84);
+  ctx.fillStyle = "#d7263d";
+  ctx.fillRect(36, 16, 196, 52);
+  ctx.fillStyle = "#2456c8";
+  ctx.fillRect(560, 16, 196, 52);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 32px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("EMBER " + state.score.ember, 134, 52);
+  ctx.fillText(state.score.harbor + " HARBOR", 658, 52);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "800 34px " + FONT;
+  ctx.fillText(clockText(state), 395, 52);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px " + FONT;
+  ctx.fillText(state.half === 1 ? "1ST HALF" : "2ND HALF", 395, 76);
+  drawMomentumMeter(ctx, state);
+}
+
+export function drawMomentumMeter(ctx, state) {
+  const x = 800, y = 18, w = 360, h = 24;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 20px " + FONT; ctx.textAlign = "left";
+  ctx.fillText("MOMENTUM " + Math.round(state.momentum) + "%", x, y + 2);
+  ctx.fillStyle = "#26335c";
+  ctx.fillRect(x, y + 8, w, h);
+  const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+  grad.addColorStop(0, "#3ddc84"); grad.addColorStop(0.7, "#ffd23f"); grad.addColorStop(1, "#ff5964");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y + 8, (w * state.momentum) / 100, h);
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+  ctx.strokeRect(x, y + 8, w, h);
+  ctx.beginPath(); ctx.moveTo(x + w * 0.7, y + 8); ctx.lineTo(x + w * 0.7, y + 8 + h); ctx.stroke();
+  ctx.fillStyle = state.momentum >= MATCH.momentumShotAt ? "#ffd23f" : "#c9d4ff";
+  ctx.font = "700 20px " + FONT;
+  ctx.fillText(momentumLabel(state), x, y + 56);
+}
+
+export function drawCommentaryTicker(ctx, state) {
+  ctx.fillStyle = "#0d1526";
+  ctx.fillRect(0, 656, VIEW.width, 64);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "800 22px " + FONT; ctx.textAlign = "left";
+  ctx.fillText("LIVE", 36, 696);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 23px " + FONT;
+  ctx.fillText(state.commentary, 116, 696);
+  if (state.charge > 0) {
+    ctx.fillStyle = "#26335c"; ctx.fillRect(980, 676, 220, 16);
+    ctx.fillStyle = "#ff5964"; ctx.fillRect(980, 676, 220 * state.charge, 16);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 20px " + FONT;
+    ctx.fillText("SHOT POWER", 980, 668);
+  }
+}
+
+export function drawGoalBanner(ctx, state) {
+  ctx.fillStyle = "rgba(13,21,38,0.72)";
+  ctx.fillRect(240, 250, 800, 170);
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
+  ctx.strokeRect(240, 250, 800, 170);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "900 84px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("GOAL!", 640, 340);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 28px " + FONT;
+  const scorer = state.lastScorer || "Ember";
+  ctx.fillText(scorer + " scores — EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 392);
+}
+
+export function drawFullTimePanel(ctx, state) {
+  ctx.fillStyle = "rgba(13,21,38,0.88)";
+  ctx.fillRect(250, 150, 780, 430);
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
+  ctx.strokeRect(250, 150, 780, 430);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "900 64px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("FULL TIME", 640, 232);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 44px " + FONT;
+  ctx.fillText("EMBER " + state.score.ember + "–" + state.score.harbor + " HARBOR", 640, 296);
+  const total = Math.max(1, state.possessionTicks.ember + state.possessionTicks.harbor);
+  const poss = Math.round((state.possessionTicks.ember / total) * 100);
+  ctx.font = "600 26px " + FONT; ctx.textAlign = "left";
+  const lines = [
+    "Possession: Ember " + poss + "% — Harbor " + (100 - poss) + "%",
+    "Shaped passes: " + state.passes + "   Momentum shots: " + state.momentumShots,
+    "Formation: " + state.formation + "   Pressing: " + PRESSING_LEVELS[state.pressing],
+    "Scorers: " + (state.goals.map((g) => g.scorer + " " + g.minute + "'").join(", ") || "none"),
+  ];
+  lines.forEach((line, i) => ctx.fillText(line, 330, 356 + i * 44));
+  ctx.fillStyle = "#d7263d";
+  ctx.fillRect(480, 500, 320, 56);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("REMATCH  (R)", 640, 538);
+}
+
+export function drawMenuTactics(ctx, state) {
+  ctx.fillStyle = "rgba(13,21,38,0.9)";
+  ctx.fillRect(230, 130, 820, 470);
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4;
+  ctx.strokeRect(230, 130, 820, 470);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "900 58px " + FONT;
+  ctx.fillText("AURORA DERBY", 640, 212);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 23px " + FONT;
+  ctx.fillText("7v7 MOMENTUM SOCCER · 90-MINUTE MATCHES · 3 FORMATIONS", 640, 254);
+  ctx.font = "600 21px " + FONT;
+  ctx.fillText("Shape passing triangles to build MOMENTUM — at 70%, shots rise as POWER SHOTS.", 640, 302);
+  ctx.font = "700 28px " + FONT; ctx.textAlign = "left";
+  ctx.fillText("Formation (F):  " + state.formation, 330, 366);
+  ctx.fillText("Pressing (P):  " + PRESSING_LEVELS[state.pressing], 330, 414);
+  ctx.font = "600 22px " + FONT;
+  ctx.fillText("WASD move · J pass · hold K shoot · Q switch · Shift sprint", 330, 466);
+  ctx.fillStyle = "#d7263d";
+  ctx.fillRect(480, 500, 320, 56);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px " + FONT; ctx.textAlign = "center";
+  ctx.fillText("KICK OFF  (Enter)", 640, 538);
+}

@@ -31,7 +31,10 @@ The game's own source is split into one-job files under `game/js/`:
 - `momentum.js` — momentum earned by shaped passes, power-shot spending
 - `commentary.js` — commentator with scorer memory
 - `input.js` — keyboard and mouse control
-- `render.js` — marked pitch, broadcast scoreboard and clock, crowd, banners
+- `pitch-view.js` — marked pitch with aurora center motif, goals, aurora stands and crowd
+- `players-view.js` — kits, ball, passing lanes, pressing zone, stamina bars
+- `hud-view.js` — broadcast scoreboard and clock, momentum meter, banners, panels
+- `render.js` — frame orchestrator drawing the views back to front
 - `main.js` — game loop, phases, deterministic screenshot scenes
 
 ## Hand-in

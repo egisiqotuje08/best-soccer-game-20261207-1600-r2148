@@ -34,7 +34,7 @@ export const FORMATIONS = {
 export const MATCH = {
   halfSeconds: 90, fullMinutes: 90,
   goalPause: 2.6, halfPause: 2.2,
-  playerR: 14, ballR: 10,
+  playerR: 16, ballR: 11,
   baseSpeed: 238, sprintBoost: 1.42,
   passSpeed: 460, shotBaseSpeed: 560,
   momentumShotAt: 70,
