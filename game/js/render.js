@@ -2,7 +2,7 @@
 // Aurora Derby: momentum is earned by shaping triangles, never by chasing shadows.
 
 import { VIEW, PITCH, TEAMS, MATCH, PRESSING_LEVELS, pitchCenterY } from "./config.js";
-import { clockText, ballOwner } from "./state.js";
+import { clockText, ballOwner, playerById } from "./state.js";
 import { buildLivePassingLanes } from "./players.js";
 import { ballScale, ballShadowOffset } from "./ball.js";
 import { momentumLabel } from "./momentum.js";
@@ -110,7 +110,7 @@ function drawConfetti(ctx, state) {
 }
 
 export function drawPassingLanes(ctx, state, strong) {
-  const carrier = ballOwner(state);
+  const carrier = ballOwner(state) || (state.ball.passFrom ? playerById(state, state.ball.passFrom) : null);
   if (!carrier) return;
   const lanes = buildLivePassingLanes(state, carrier);
   ctx.lineWidth = strong ? 4 : 2.5;
@@ -128,7 +128,7 @@ export function drawPassingLanes(ctx, state, strong) {
 }
 
 export function drawPressingZone(ctx, state) {
-  const carrier = ballOwner(state);
+  const carrier = ballOwner(state) || (state.ball.passFrom ? playerById(state, state.ball.passFrom) : null);
   if (!carrier) return;
   ctx.fillStyle = "rgba(36,86,200,0.20)";
   ctx.beginPath(); ctx.arc(carrier.x, carrier.y, 92, 0, Math.PI * 2); ctx.fill();
@@ -137,6 +137,35 @@ export function drawPressingZone(ctx, state) {
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 20px " + FONT; ctx.textAlign = "center";
   ctx.fillText("PRESSING ZONE", carrier.x, carrier.y - 102);
+}
+
+export function drawTrapSplitMoment(ctx, state) {
+  const t = state.trapSplit;
+  if (!t || state.time > t.until) return;
+  ctx.fillStyle = "#ffd23f";
+  const label = "+18 MOMENTUM";
+  ctx.font = "800 22px " + FONT;
+  const w = ctx.measureText(label).width + 24;
+  ctx.fillRect(t.x - w / 2, t.y - 20, w, 34);
+  ctx.fillStyle = "#0d1526"; ctx.textAlign = "center";
+  ctx.fillText(label, t.x, t.y + 4);
+  if (t.presserX !== undefined) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 20px " + FONT;
+    ctx.fillText("TRAP SPLIT", t.presserX, t.presserY);
+  }
+}
+
+export function drawCrowdFlags(ctx, state) {
+  for (let i = 0; i < 3; i++) {
+    const x = 300 + i * 340;
+    const wave = Math.sin(state.time * 5 + i * 1.7) * 6;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, 168); ctx.lineTo(x, 128); ctx.stroke();
+    ctx.fillStyle = i % 2 ? "#2456c8" : "#d7263d";
+    ctx.beginPath();
+    ctx.moveTo(x, 128); ctx.lineTo(x + 44, 136 + wave); ctx.lineTo(x, 148); ctx.closePath(); ctx.fill();
+  }
 }
 
 export function drawPlayers(ctx, state) {
@@ -337,11 +366,13 @@ export function drawMenuTactics(ctx, state) {
 export function renderFrame(ctx, state) {
   drawPitchMarkings(ctx);
   drawCrowdStands(ctx, state);
+  if (state.phase === "goal") drawCrowdFlags(ctx, state);
   drawGoals(ctx);
   if (state.showDepth || state.phase === "play") drawPassingLanes(ctx, state, !!state.showDepth);
   if (state.showDepth) drawPressingZone(ctx, state);
   drawPlayers(ctx, state);
   drawBall(ctx, state);
+  drawTrapSplitMoment(ctx, state);
   drawScoreboardClock(ctx, state);
   drawCommentaryTicker(ctx, state);
   if (state.phase === "goal") drawGoalBanner(ctx, state);

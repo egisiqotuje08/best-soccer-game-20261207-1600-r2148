@@ -66,11 +66,11 @@ export function setupCoverScene() {
   const gk = place("harbor-0", 1166, 434, 100); gk.dive = 0.5;
   for (const p of state.players) p.hasBall = false;
   state.ball.owner = null; state.ball.shotBy = "ember-6"; state.ball.momentumShot = true;
-  state.ball.x = 1052; state.ball.y = 400; state.ball.z = 34; state.ball.vz = 90;
+  state.ball.x = 1064; state.ball.y = 398; state.ball.z = 40; state.ball.vz = 90;
   state.ball.vx = 620; state.ball.vy = -40;
   state.ball.trail = [
-    { x: 972, y: 426, z: 2 }, { x: 988, y: 419, z: 9 }, { x: 1004, y: 412, z: 16 },
-    { x: 1020, y: 406, z: 23 }, { x: 1036, y: 402, z: 29 },
+    { x: 976, y: 424, z: 3 }, { x: 994, y: 417, z: 12 }, { x: 1012, y: 410, z: 21 },
+    { x: 1030, y: 404, z: 29 }, { x: 1048, y: 400, z: 35 },
   ];
   state.activeId = "ember-6";
   state.commentary = "Rian's third shaped move — the meter is full, and the shot is rising!";
@@ -79,20 +79,26 @@ export function setupCoverScene() {
 export function setupDepthScene() {
   state.phase = "play"; state.shotFrozen = true; state.time = 7.2;
   state.score = { ember: 1, harbor: 1 }; setClock(2, 54, 10);
-  state.momentum = 58; state.showDepth = true;
-  place("ember-4", 640, 408, 84); place("ember-6", 768, 318, 71);
-  place("ember-5", 762, 500, 66); place("ember-3", 556, 408, 90);
+  state.momentum = 76; state.showDepth = true;
+  place("ember-4", 640, 408, 84); place("ember-5", 768, 318, 71);
+  place("ember-6", 872, 436, 66); place("ember-3", 556, 408, 90);
   place("ember-1", 330, 290, 94); place("ember-2", 340, 530, 92);
   place("ember-0", 116, 408, 100);
-  const presser = place("harbor-4", 692, 376, 58); presser.pressing = true;
-  place("harbor-2", 830, 430, 73); place("harbor-1", 920, 300, 81);
+  const presser = place("harbor-4", 676, 398, 41); presser.pressing = true;
+  place("harbor-2", 828, 452, 63); place("harbor-1", 920, 300, 81);
   place("harbor-5", 560, 250, 85); place("harbor-3", 480, 560, 87);
   place("harbor-6", 380, 408, 79); place("harbor-0", 1170, 408, 100);
-  const carrier = playerById(state, "ember-4");
-  giveBall(state, carrier);
-  state.ball.x = 658; state.ball.y = 414;
-  state.activeId = "ember-4";
-  state.commentary = "Shape the triangle: Bima has two open lanes, and the press is coming.";
+  for (const p of state.players) p.hasBall = false;
+  state.ball.owner = null;
+  state.ball.passFrom = "ember-4"; state.ball.intended = "ember-5";
+  state.ball.x = 708; state.ball.y = 360; state.ball.z = 0;
+  state.ball.vx = 420; state.ball.vy = -290;
+  state.ball.trail = [
+    { x: 656, y: 398, z: 0 }, { x: 672, y: 386, z: 0 }, { x: 688, y: 374, z: 0 }, { x: 700, y: 366, z: 0 },
+  ];
+  state.trapSplit = { x: 768, y: 272, until: 999, presserX: 596, presserY: 322 };
+  state.activeId = "ember-5";
+  state.commentary = "Bima splits the trap — Fajar is free, the meter jumps to 76%, Rian is running!";
 }
 
 export function setupGoalScene() {
@@ -158,7 +164,8 @@ function startMatch() {
 function handleEvents(events) {
   for (const ev of events) {
     if (ev.type === "pass-complete") {
-      buildMomentumFromPass(state, ev.from, ev.to, { forward: (ev.to.x - ev.from.x) * 1 });
+      const gain = buildMomentumFromPass(state, ev.from, ev.to, { forward: (ev.to.x - ev.from.x) * 1 });
+      if (gain >= 18) state.trapSplit = { x: ev.to.x, y: ev.to.y - 46, until: state.time + 1.4 };
       state.commentary = commentaryForEvent(state, ev);
     } else if (ev.type === "goal") {
       state.commentary = commentaryForEvent(state, ev);
